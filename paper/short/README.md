@@ -56,7 +56,25 @@ The recorded language losses compare two offline objectives. The batch can inclu
 
 ## 3 · Full verification / 全量复核
 
-The repository contains the [stored solutions and certificates](../../results/short), tables, plots and two example matrices. The full commands additionally read frozen numeric records from `results/past/`. They never download weights, call a model or change saved solutions.
+The main branch contains the [stored solutions and certificates](../../results/short), tables, plots and two example matrices. For a complete independent replay of the paper's routing checks, add the frozen records from the three data branches. The numbers are model outputs on public PG-19 books. No weights, book text or vocabulary token IDs are included.
+
+```bash
+python scripts/fetch_inputs.py
+sha256sum --check --quiet paper/short/data/inputs.sha256
+python paper/short/audit.py all
+```
+
+This requires Git, Python 3.11 and about 737 MB of data in addition to the main branch. Allow roughly 1.5 GB of free disk space for temporary Git objects and the installed records. [The downloader](../../scripts/fetch_inputs.py) checks the pinned commits and [per-file hashes](data/inputs.sha256). It reuses local objects and verified files without switching branches. Existing, mismatched files are left untouched. The audit runs offline after the download.
+
+| Snapshot | Contents | Files |
+| :--- | :--- | ---: |
+| [TinyMoE](https://github.com/Q-Yicheng/MoE-FirstChoice/tree/2ded8492ead3a512fa9bb9b9ca699b31dc555388) | 108 score records and 1,216 matched quality records | 1,324 |
+| [OLMoE 00–21](https://github.com/Q-Yicheng/MoE-FirstChoice/tree/37a54d8447ffb3b316a5ff570ee4715172a50b27) | Book indices 0–21, GPU and both CPU snapshots | 132 |
+| [OLMoE 22–43](https://github.com/Q-Yicheng/MoE-FirstChoice/tree/77d6844094c35bc8c759f7fa8f4dc09858090c2b) | Book indices 22–43, GPU and both CPU snapshots | 132 |
+
+To check just the capacity bounds, use `python scripts/fetch_inputs.py --tiny-only` (206 MB) followed by `python paper/short/audit.py bounds`. The TinyMoE download is a subset of the full input set.
+
+主分支自带两张真实矩阵与全部结果表。上面的命令从三个独立数据分支取回约 737 MB 的冻结记录，逐一验证 1,588 个文件。脚本不切换分支，不覆盖已有的不同文件。下载后即可断网核验。只关心容量结果时，加 `--tiny-only` 参数，仅取回 TinyMoE 数据，再运行下表中的 `bounds` 命令。
 
 | Command after adding records | Checks |
 | :--- | :--- |

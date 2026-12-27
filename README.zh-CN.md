@@ -28,10 +28,10 @@ TinyMoE 的这一批有 2,880 个词元，每个词元选两位专家。给每�
 
 ## 用 CPU 跑一遍
 
-只需 Python 3.11 和 NumPy。仓库已附 TinyMoE 与 OLMoE 的真实路由记录，无需下载模型，也无需显卡或优化求解器。
+下方命令只下载主分支，传输量约 16 MB。也可以直接[下载 ZIP](https://github.com/Q-Yicheng/MoE-FirstChoice/archive/refs/heads/main.zip)。两种方式都包含 TinyMoE 和 OLMoE 的真实路由样例。只需 Python 3.11 和 NumPy，无需下载模型，也无需显卡或优化求解器。
 
 ```bash
-git clone https://github.com/Q-Yicheng/MoE-FirstChoice.git
+git clone --depth 1 https://github.com/Q-Yicheng/MoE-FirstChoice.git
 cd MoE-FirstChoice
 python -m pip install -r requirements.txt
 python firstchoice.py --by-expert
@@ -104,12 +104,27 @@ $$
 ```bash
 python -m unittest discover -s tests -v
 python scripts/replay.py --check
+python scripts/summary.py
 python paper/short/audit.py quick
 ```
 
-快速核验覆盖两张实际分数矩阵、15,282 个小规模带首选标记的分派、552 组固定负载、按书配对重采样的汇总结果，以及 2,112 对上下界的表间一致性。[复核指南](paper/short/README.md)列出了各图表的数据来源、完整复核范围和 LaTeX 编译方法。
+[汇总脚本](scripts/summary.py)只用 Python 标准库就能从表格重算首页的关键数字。快速核验覆盖两张实际分数矩阵、15,282 个小规模带首选标记的分派、552 组固定负载、按书配对重采样的汇总结果，以及 2,112 对上下界的表间一致性。
 
-[论文源码](paper/short/main.tex) · [数值表格](paper/short/data) · [验证材料](results/short) · [首页绘图脚本](scripts/figures.py) · [文件校验值](SHA256SUMS)
+<details>
+<summary><strong>从完整门控分数和损失记录复核结果（737 MB）</strong></summary>
+
+```bash
+python scripts/fetch_inputs.py
+python paper/short/audit.py all
+```
+
+脚本从三个数据分支的指定版本下载冻结记录，逐一核对 1,588 个文件的校验值。附加数据包括门控分数、专家编号、实测损失和核验信息，不含权重、书籍原文或词表编号。此处重放的是路由分析，无需重新运行语言模型。
+
+如需只下载 206 MB 的 TinyMoE 记录来核验容量上下界，可查阅[复核指南](paper/short/README.md)，其中也列出了各图表的数据来源和 LaTeX 编译方法。
+
+</details>
+
+[复核指南](paper/short/README.md) · [论文源码](paper/short/main.tex) · [数值表格](paper/short/data) · [验证材料](results/short) · [首页绘图脚本](scripts/figures.py) · [文件校验值](SHA256SUMS)
 
 ## 引用与署名
 

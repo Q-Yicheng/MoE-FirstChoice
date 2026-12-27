@@ -28,10 +28,10 @@ Repeat this 78 more times and the remaining 131 misses are unavoidable. You can 
 
 ## Try it on a CPU
 
-Python 3.11 and NumPy are enough. The repository includes recorded routing examples from TinyMoE and OLMoE. No model download, GPU or optimization solver is needed.
+The command below downloads the main branch only (about 16 MB over the wire). You can also [download the ZIP](https://github.com/Q-Yicheng/MoE-FirstChoice/archive/refs/heads/main.zip). Both include TinyMoE and OLMoE examples. Python 3.11 and NumPy are enough. No model, GPU or optimization solver is needed.
 
 ```bash
-git clone https://github.com/Q-Yicheng/MoE-FirstChoice.git
+git clone --depth 1 https://github.com/Q-Yicheng/MoE-FirstChoice.git
 cd MoE-FirstChoice
 python -m pip install -r requirements.txt
 python firstchoice.py --by-expert
@@ -104,12 +104,27 @@ Both interventions performed worse than native routing. They can use future posi
 ```bash
 python -m unittest discover -s tests -v
 python scripts/replay.py --check
+python scripts/summary.py
 python paper/short/audit.py quick
 ```
 
-The quick audit checks two recorded matrices, 15,282 small marked assignments, 552 fixed-load groups, the paired bootstrap summaries and the consistency of 2,112 reported bound pairs. See the [reproduction guide](paper/short/README.md) for the evidence behind each figure, the scope of full verification and the LaTeX build.
+[The summary script](scripts/summary.py) recomputes the headline counts from the tables using only the Python standard library. The quick audit checks two recorded matrices, 15,282 small marked assignments, 552 fixed-load groups, the paired bootstrap summaries and the consistency of 2,112 reported bound pairs.
 
-[Paper source](paper/short/main.tex) · [Numerical tables](paper/short/data) · [Certificates](results/short) · [Figure generator](scripts/figures.py) · [Checksums](SHA256SUMS)
+<details>
+<summary><strong>Check the results against all recorded scores and losses (737 MB)</strong></summary>
+
+```bash
+python scripts/fetch_inputs.py
+python paper/short/audit.py all
+```
+
+This downloads the frozen records from three pinned data branches and checks all 1,588 file hashes. The optional inputs contain scores, expert IDs, measured losses and verification metadata. They exclude weights, book text and vocabulary token IDs. The checks replay the routing analysis without rerunning a language model.
+
+For the 206 MB TinyMoE-only check, see the [reproduction guide](paper/short/README.md). It also maps each figure to its evidence and covers the LaTeX build.
+
+</details>
+
+[Reproduction guide](paper/short/README.md) · [Paper source](paper/short/main.tex) · [Numerical tables](paper/short/data) · [Certificates](results/short) · [Figure generator](scripts/figures.py) · [Checksums](SHA256SUMS)
 
 ## Citation and attribution
 
