@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Please credit EasonQin (ShanghaiTech University) and cite the accompanying preprint when using this work."
+type: software
+title: "MoE First Choice"
+version: "1.0.0"
+date-released: "2026-12-28"
+authors:
+  - family-names: "EasonQin"
+    affiliation: "ShanghaiTech University"
+repository-code: "https://github.com/Q-Yicheng/MoE-FirstChoice"
+url: "https://github.com/Q-Yicheng/MoE-FirstChoice"
+abstract: >-
+  Audit and repair first-choice losses in top-k mixture-of-experts routing
+  while preserving every expert's realized load. Includes bilingual preprints,
+  an offline replay and checks of TinyMoE and OLMoE routing records.
+keywords:
+  - mixture-of-experts
+  - routing
+  - load balancing
+  - assignment
+  - optimization
+preferred-citation:
+  type: generic
+  title: "The First-Choice Cost of Shared Biases in MoE Routing"
+  authors:
+    - family-names: "EasonQin"
+      affiliation: "ShanghaiTech University"
+  year: 2026
+  url: "https://github.com/Q-Yicheng/MoE-FirstChoice"
+  notes: "Research preprint, ShanghaiTech University"
