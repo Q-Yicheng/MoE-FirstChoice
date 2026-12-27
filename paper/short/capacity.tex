@@ -1,0 +1,69 @@
+\section{\bi{Which first choices are impossible?}{哪些首选一定保不住？}}
+\label{sec:cap}
+
+\bi{If every expert can take $H>h$ tokens, a router may change the load vector itself. A large $G(X)$ for one vector says little about the best bias under the cap. Our target is now a lower bound on}
+{若每位专家可以接收 $H>h$ 个词元，路由器还可以改变负载向量。某个向量的 $G(X)$ 很大，不能直接说明容量限制下最好的偏置也有同样的问题。现在要求下式的下界}
+\begin{equation}
+\label{eq:target}
+ \min_{\substack{X\text{ \bi{supported by a bias}{可由偏置实现}}\\ n_i(X)\le H\ \forall i}}
+       M(X)-D_H .
+\end{equation}
+\bi{Ties may favor the router separately in each row. We assume integer $H$ with $TK/E\le H<T$ and $\ell=TK-(E-1)H>0$. Thus even the least loaded expert must serve some tokens. We first determine how far one expert's bias can move relative to another's.}
+{允许逐行以最有利的方式处理同分。本节假设容量上限 $H$ 为整数，$TK/E\le H<T$，且 $\ell=TK-(E-1)H>0$，即负载最轻的专家也必须接收一部分词元。先求任意两位专家的偏置之差最多可以有多大。}
+
+\subsection{\bi{One flow per reference expert}{每个参照专家只需解一次流问题}}
+
+\begin{theorem}[\bi{Extremal relative biases}{偏置差的极值}]
+\label{th:vertex}
+\bi{Fix expert $r$. Maximize $W$ with $n_r=\ell$ and $n_j=H$ for every $j\ne r$. Let $U_{rj}$ be the shortest-path distances from $r$ in the resulting graph \eqref{eq:graph}. Every bias admitting a dispatch under the cap satisfies}
+{选定参照专家 $r$。令 $n_r=\ell$，其余列均取 $H$，最大化 $W$。在所得分派的图~\eqref{eq:graph} 中，记 $r$ 到 $j$ 的最短路长度为 $U_{rj}$。任一能满足容量要求的偏置都满足}
+\[
+ b_j-b_r\le U_{rj}\qquad(j=1,\ldots,E).
+\]
+\bi{For a fixed $r$ these bounds are attained simultaneously.}
+{固定 $r$ 后，所有这些上界可以同时取到。}
+\end{theorem}
+\begin{proof}
+\bi{Call the maximizing assignment $X$. All experts are reachable from $r$. Otherwise every row containing a reachable expert must contain \emph{all} unreachable ones. Since $r$ is used, there are fewer than $K$ unreachable experts. Every row then has a reachable expert, so each unreachable one has load $T$, impossible. By \Lref{support} shortest distances exist. The bias $v_j=U_{rj}$ supports $X$ and $v_r=0$.}
+{记最大化分派为 $X$。从 $r$ 可达所有专家。否则，含有可达专家的行必定包含全部不可达专家。由于 $r$ 有正负载，不可达专家少于 $K$ 位，故每行至少含一位可达专家，进而每位不可达专家的负载都是 $T$，矛盾。由\Lref{support}可知最短路存在。偏置 $v_j=U_{rj}$ 支持 $X$，且 $v_r=0$。}
+
+\bi{Normalize another feasible bias to $b_r=0$. If $\max_j(b_j-v_j)>0$, let $S$ be its maximizers. All experts in $S$ are full in $X$ since $r\notin S$. Relative to the complement, every expert in $S$ strictly gains. Thus no row can take fewer members of $S$. Moreover a shortest path entering $S$ supplies a tight edge $i\to j$ from outside. In its row a selected outsider ties an unselected insider at the cutoff. The row must gain a member of $S$, so total demand exceeds $|S|H$.}
+{另取可行偏置，归一化使 $b_r=0$。若 $\max_j(b_j-v_j)>0$，令 $S$ 为取到最大值的专家集合。因为 $r\notin S$，这些专家在 $X$ 中全部满载。相对补集，$S$ 内所有专家的分数都严格上升，因而每行选入的 $S$ 中专家数不会减少。沿一条最短路进入 $S$ 时，必经过一条取等号的边 $i\to j$。在对应行中，原来入选的集合外专家和未入选的集合内专家恰在选择边界同分。该行选入的集合内专家数必然严格增加，超过总容量 $|S|H$。}
+\end{proof}
+
+\bi{The proof is a specialized packing-price argument \citep{poly}. The $E$ fixed-load problems are bipartite flows with unit token--expert edge capacities. Each row of $U$ is attainable. Choosing favorable entries from different rows need not give a feasible bias.}
+{这是对市场定价中容量可行价格论证的一种具体化 \citep{poly}。这 $E$ 个固定负载问题都可用二分图网络流求解，每条词元到专家的边容量为一。$U$ 的每一行都能单独实现，从不同行拼出的有利取值则未必能同时实现。}
+
+\subsection{\bi{Testing an individual request}{逐个检验首选请求}}
+
+\bi{Suppose token $a$ keeps $i=f_a$. Set $b_i=0$. At most $K-1$ rivals can beat $i$ strictly. For each possible exception set $J$ of size $K-1$ excluding $i$, initialize an upper bound $z$ on $b$ by}
+{假设词元 $a$ 保住了 $i=f_a$，令 $b_i=0$。严格超过 $i$ 的竞争者至多有 $K-1$ 位。枚举不含 $i$ 的 $K-1$ 元例外集合 $J$，给偏置 $b$ 初始化逐项上界 $z$}
+\[
+ z_j=\begin{cases}
+ U_{ij},&j\in J,\\
+ s_{ai}-s_{aj},&j\notin J.
+ \end{cases}
+\]
+\bi{Two operations safely decrease these upper bounds. First, \Thref{vertex} gives $z_j\leftarrow\min_r(z_r+U_{rj})$. Second, let $t_{xj}(z)$ be the $K$th largest of $\{s_{xl}+z_l:l\ne j\}$ minus $s_{xj}$. With $\operatorname{ord}_p$ denoting the $p$th smallest value, apply}
+{两种操作可安全收紧这些上界。首先，由\Thref{vertex}，可令 $z_j\leftarrow\min_r(z_r+U_{rj})$。其次，记 $t_{xj}(z)$ 为 $\{s_{xl}+z_l:l\ne j\}$ 中第 $K$ 大的值减去 $s_{xj}$。用 $\operatorname{ord}_p$ 表示第 $p$ 小的值，更新}
+\begin{equation}
+\label{eq:prop}
+ z_j\leftarrow\min\left\{z_j,\operatorname{ord}_{H+1}
+                  \bigl((t_{xj}(z))_{x=1}^T\bigr)\right\}.
+\end{equation}
+\bi{Indeed, if $b_j$ exceeded that order statistic, even the largest allowed rival scores would force $j$ into at least $H+1$ rows. We use the upper endpoint of the quantile interval \citep{neit} as a necessary condition for retaining a specific request. We can stop after any number of steps. A negative $z_i$ contradicts the normalization. If every $J$ fails, the mark is impossible. An inconclusive trial leaves the request unclassified.}
+{若 $b_j$ 高于该次序统计量，即便竞争者都取允许的最高分，$j$ 也必定进入至少 $H+1$ 行。这里将分位数区间的上端点 \citep{neit} 用作保留特定请求的必要条件。迭代可随时停止。一旦 $z_i<0$ 就与归一化矛盾。若每个 $J$ 都矛盾，该首选必定无法保留。只要一个例外集合尚有可能，就不排除该请求。}
+
+\begin{corollary}[\bi{A certificate for every bias}{对所有偏置有效的下界}]
+\label{th:cap}
+\bi{Let $R_i$ count impossible first requests for $i$. Let $P_i$ count rows $a$ where $f_a\ne i$ and fewer than $K$ rivals $j\ne i$ satisfy $s_{aj}+U_{ij}\ge s_{ai}$. Then \eqref{eq:target} is at least}
+{记 $R_i$ 为确认无法保留的首选 $i$ 的请求数。对原首选不是 $i$ 的行，若满足 $s_{aj}+U_{ij}\ge s_{ai}$ 的其他专家少于 $K$ 位，则计入 $P_i$。式~\eqref{eq:target} 的下界为}
+\begin{equation}
+\label{eq:certificate}
+ \sum_i\left(\min(c_i,H)-\min(c_i-R_i,H-P_i)\right).
+\end{equation}
+\end{corollary}
+\begin{proof}
+\bi{Every row counted by $P_i$ must use $i$, even if every rival gets its largest relative bias. Hence $u_i\le H-P_i$ and $u_i\le c_i-R_i$. Subtract from the attainable unrestricted counts.}
+{即使竞争者得到最有利的偏置，每个计入 $P_i$ 的行仍要选 $i$。故 $u_i\le H-P_i$，同时 $u_i\le c_i-R_i$。从自由分派可达的保留数中扣除即得。}
+\end{proof}

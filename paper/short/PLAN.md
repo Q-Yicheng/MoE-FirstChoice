@@ -1,0 +1,12 @@
+# Scope of the short paper
+
+This is a retrospective synthesis. Its new calculations use frozen arrays. The original 44-book prediction about NLL was written down separately before reading its paired results, in `docs/PAST_ANCHOR_QUALITY.md`. No other new contrast is confirmatory.
+
+* Report every TinyMoE book and every stored layer of the existing balance audit. Distinguish arbitrary tie resolution from one common expert priority. Test the all-bias bound with slack and verify exact counts and swap repairs.
+* Use all 44 previously recorded PG-19 first batches across all 16 layers of OLMoE-1B-7B-0924 (GPU native forward with FP32 gates). Keep two separate CPU first-layer checks for 0924 and 0125 on the same text. Each matrix is balanced independently at 8 of 64, 360 per expert. The 400-seat earlier experiments have different objectives. Use smallest-ID argmax as the marked first on OLMoE, count ties. Verify the score optimum with exact dyadic arithmetic and report any degeneracies. This is exploratory. A pilot flow on the first book gave positive gaps on all 16 layers before defining this analysis.
+* Compare loss contributions for tokens differing in first inclusion, other assignments and unchanged assignments using the existing fourth-layer TinyMoE interventions. These are descriptive strata defined by both solutions. No causal interpretation. Retain adverse outcomes, earlier books, context leakage and speed limitations.
+* Only existing arrays and CPU computation are needed. The compact text should stand on its own, with all proofs, sources and references. Keep the earlier study and its archives intact.
+
+## Appendix comparison
+
+The first draft of the short paper gave lower bounds at 728, 756 and 792. To show their numerical scale, also report an upper bound on the optimum excess over the same 704 batches, using a solution maximizing the original score sum at each cap with unused seats allowed. This is a retrospective diagnostic, chosen after examining the lower bounds. Keep all batches and all three caps, irrespective of how loose the bracket is. Report separately how often the two ends coincide and how often this witness achieves zero excess. Verify feasibility and score optimality with exact arithmetic on the frozen scores. Use the stored solution when score maximizers tie. Preserve the distinction between a per-expert cap and the full vector of realized loads.

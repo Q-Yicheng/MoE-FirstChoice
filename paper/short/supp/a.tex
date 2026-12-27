@@ -1,0 +1,48 @@
+\section{\bi{How to recover exactly 79 first choices in one batch}{同一批次中，如何恰好挽回 79 个首选}}
+\label{app:a}
+\lead{\bi{Guide to the appendix.}{附录导读。}}
+\bi{This page gives an executable example of \Thref{repair}. \Aref{b} checks ties. Appendices~\ref{app:c} and~\ref{app:d} compare bounds and trace an individual request. \Aref{e} reports every OLMoE layer. Appendices~\ref{app:f} and~\ref{app:g} separate two language-loss controls. \Aref{h} covers hardware and \Aref{i} lists inputs and verification steps.}
+{本页用可复核的真实样例说明\Thref{repair}。\Aref{b} 检验同分影响。附录~\ref{app:c}、\ref{app:d} 比较上下界并追踪单个首选请求。\Aref{e} 给出 OLMoE 的全部层。附录~\ref{app:f}、\ref{app:g} 说明两组语言损失对照。\Aref{h} 报告硬件实验，\Aref{i} 列出数据与核验步骤。}
+
+\bi{Consider the first additional book (PG-19 ID 40700), its first batch, and the fourth layer of TinyMoE. Rows and expert IDs start at zero. The $2{,}880$ rows each select two of eight experts. At exact balance all columns have $h=720$ seats. The total-score maximizer is unique. Its complete first-choice accounting follows.}
+{取追加组第一本书（PG-19 编号 40700）的第一批，考察 TinyMoE 第 4 层。行号和专家编号从 0 开始。每行从 8 位专家中选 2 位，共 2,880 行。完全均衡时每列恰有 $h=720$ 席。该批总分最大化的解唯一，下面逐列计算它保留了多少首选。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{First-choice accounting at fixed loads.} A miss at expert $i$ can be repaired if that column has a seat used as a non-first choice. The last column takes the smaller of these two counts.}
+{\textbf{固定负载下的首选账目。}专家 $i$ 有未满足的首选请求，且本列有非首选占用的席位时，两者可配对。最后一列取两者的较小值。}}
+\label{tab:ledger}
+\centering\small\appline
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}crrrrrrr@{}}
+\toprule
+\bi{Expert}{专家}&\bi{Requests}{请求}&\bi{Load}{负载}&\bi{Served}{满足}&\bi{Misses}{未满足}&\bi{Other seats}{非首选占用}&\bi{Forced}{不可避免}&\bi{Recoverable}{可挽回}\\
+$i$&$c_i$&$n_i$&$u_i$&$c_i-u_i$&$n_i-u_i$&$[c_i-n_i]_+$&$\min(c_i,n_i)-u_i$\\
+\midrule
+\appLedger
+\midrule
+\appTotals
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{From counts to a distance.}{从计数到交换次数。}}
+\bi{Expert 6 alone is oversubscribed. It must deny $851-720=131$ first choices, but denies 147 while serving 16 other requests. Experts 0 and 7 have enough seats for all their first choices. They still deny 9 and 54. Thus $M=210$, $D=131$ and $G=9+16+54=79$. All native maxima are strict. By \Thref{repair}, every valid sequence attaining $D$ uses at least 79 swaps.}
+{只有专家 6 的首选请求超过容量。它至少要拒绝 $851-720=131$ 个请求，实际却拒绝了 147 个，另有 16 席用于非首选。专家 0 和 7 都有足够席位容纳各自的全部首选请求，却仍分别拒绝了 9 个和 54 个。因此 $M=210$，$D=131$，$G=9+16+54=79$。所有行的原始最高分均唯一。根据\Thref{repair}，任何达到 $D$ 的合法交换序列都至少需要 79 步。}
+
+\lead{\bi{One actual swap.}{实际的第一步。}}
+\bi{Row 2714 requests expert 0 but receives $\{1,2\}$. Row 2858 requests 6 and receives $\{0,1\}$. Exchange 2 and 0. The new sets are $\{0,1\}$ and $\{1,2\}$. The first row gains its mark. The second row still misses 6. The change in $W$ is about $+0.07513-0.17661=-0.10148$. Even the first local repair pays a measurable gate-score cost.}
+{第 2714 行首选专家 0，得到 $\{1,2\}$。第 2858 行首选专家 6，得到 $\{0,1\}$。互换 2 和 0 后，两行分别得到 $\{0,1\}$ 和 $\{1,2\}$。第一行拿回了首选，第二行仍然没拿到 6。总分 $W$ 约变化 $+0.07513-0.17661=-0.10148$。仅第一步局部修复就付出了可量化的门控分数代价。}
+
+\lead{\bi{Sparse implementation.}{稀疏实现。}}
+\bi{For each expert, store a stack of unsatisfied rows and a stack of non-first seats indexed by row and slot. Pop stale entries until both tops are valid or one stack is empty. Mark all $K$ IDs of the donor with a fresh timestamp, then take the first unmarked expert in the requesting row. After the swap, flag each newly served row and push the displaced ID's new slot if it is still non-first. No served row becomes unserved. For any column, the number of non-first seats is $n_i-u_i$, which never increases, so a finished column needs no revisit.}
+{为每列维护两个栈，分别记录尚未满足的行和非首选席位，后者用行号与槽位定位。弹出失效项，直到两个栈顶都有效或某个栈为空。用新的时间戳标记供给行的 $K$ 个编号，再在请求行选第一个未被标记的专家。交换后更新两行的满足状态。若移出的专家在新行仍为非首选，则把新槽位压回对应栈。已满足的行不会再次失去首选。每列的非首选席位数 $n_i-u_i$ 单调不增，处理完的列无须重访。}
+
+\bi{Each of at most $T$ swaps takes $O(K)$ work and adds at most one stack entry. The total time and storage are $O(TK+E)$ given IDs. Converting a dense mask to IDs also reads $TE$ entries. The example takes 79 steps. Different choices of donors may give different $W$ and different downstream predictions.}
+{每次交换花费 $O(K)$ 工作量，至多新增一项栈记录。交换次数不超过 $T$，已知编号时总时间与空间均为 $O(TK+E)$。若输入是稠密掩码，还要读取 $TE$ 项。该例实际执行 79 步。供给行的选择不同，可能改变最终的 $W$ 与下游预测。}
+
+\lead{\bi{A limited swap budget.}{交换预算有限时。}}
+\bi{Under the distance hypothesis of \Thref{repair}, the best miss count attainable from $X$ in at most $r$ swaps is $M(X)-\min(r,G(X))$. Indeed, any shorter route to a larger gain could be completed greedily in fewer than $G(X)$ swaps in total. Conversely, the greedy sequence has exactly $G(X)$ steps, each gaining at least one mark, so every prefix attains its budget. For this batch 30 swaps leave exactly 180 misses at best.}
+{在\Thref{repair} 中交换距离等式成立的条件下，从 $X$ 出发最多交换 $r$ 次，最少丢失 $M(X)-\min(r,G(X))$ 个首选。若更少的步骤能取得更大的收益，再用贪心交换补齐，总步数会少于 $G(X)$，与定理矛盾。反过来，贪心序列恰好有 $G(X)$ 步，每步至少挽回一个首选，任一前缀都达到对应预算的上限。该批只给 30 步时，最少仍要丢失 180 个首选。}
+
+\lead{\bi{Why the hypothesis matters.}{为什么需要定理中的条件。}}
+\bi{For two rows with $K=1$, distinct first choices and the two assignments reversed, $G=2$ but one swap serves both. Such a reversal cannot come from a shared bias with strict native maxima.}
+{两行各取一位专家，若首选不同而分派恰好颠倒，则 $G=2$，一次交换即可同时满足两行。原始最高分唯一时，共享偏置无法产生这种颠倒。}

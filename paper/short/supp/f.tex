@@ -1,0 +1,40 @@
+\section{\bi{Paired language loss by book and sequence position}{按书和序列位置检验语言损失}}
+\label{app:f}
+\bi{Both policies in \Sref{quality} select exactly two experts per position and 720 positions per expert. We compute the difference in next-token NLL, \score{} minus \keep{}, for the same target under the two full forward continuations. Positive values favor \keep{}. There are $30\times96\times16=46{,}080$ targets per book, including all 480 last positions.}
+{\Sref{quality} 中两种策略每个位置选两位专家，每位专家处理 720 个位置。从同一层输入继续前向，对同一目标词元计算两种分派的预测损失差，即 \score{} 减 \keep{}。正值有利于 \keep{}。每本书有 $30\times96\times16=46{,}080$ 个预测目标，其中包括 480 个段末位置。}
+
+\begin{figure}[H]
+\centering
+\art[.93]{books}
+\caption{\bi{\textbf{One bar per book.} Each panel is sorted independently on the same vertical scale. Dashed lines are panel means. The largest negative observation in the initial panel is $-0.00374$ nats/token. All books remain in the analysis.}
+{\textbf{每根柱对应一本书。}两组各自排序，纵轴刻度相同。虚线表示组均值。原组最负的一本为每词元 $-0.00374$ 纳特。分析保留全部书目。}}
+\label{fig:books}
+\end{figure}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Differences in $10^{-3}$ nats/token.} Intervals are two-sided 95\% book-bootstrap percentiles. The $+$ columns count books with positive differences. For unique optima, select batches within book before averaging.}
+{\textbf{损失差，单位为每词元 $10^{-3}$ 纳特。}区间为按书重采样的双侧 95\% 百分位区间，$+$ 表示损失差为正的书数。唯一解子集在每本书内先筛选批次再取平均。}}
+\label{tab:readout}
+\centering\small\appline
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrcrrc@{}}
+\toprule
+&\multicolumn{3}{c}{\bi{Initial 32 books}{原 32 本}}&\multicolumn{3}{c}{\bi{Additional 44 books}{追加 44 本}}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\bi{Subset}{子集}&\bi{Mean}{均值}&\bi{Interval}{区间}&$+$&\bi{Mean}{均值}&\bi{Interval}{区间}&$+$\\
+\midrule
+\appOutcomes
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{Sampling unit.}{抽样单位。}}
+\bi{For $B$ books let $d_j$ be book $j$'s mean difference. Draw $B$ independent indices uniformly with replacement and average the corresponding $d_j$. Repeat 20,000 times with PCG64, seed 27122308. The prespecified directional check used only the 5th percentile for the additional panel's all-position mean. We report the other intervals as descriptive summaries without multiplicity adjustment. Sampling books captures between-book variability conditional on the models, corpus selection and solver.}
+{设 $B$ 本书中第 $j$ 本的平均损失差为 $d_j$。等概率、有放回地独立抽取 $B$ 个书号，计算对应 $d_j$ 的平均数。使用 PCG64，种子 27122308，重复 20,000 次。事先写下的方向性判据只用追加组全部位置均值的第 5 百分位。其余区间属于描述性统计，未做多重比较校正。按书抽样仅刻画给定模型、语料筛选和求解器条件下的书间波动。}
+
+\lead{\bi{Dependence on context.}{上下文依赖。}}
+\bi{The additional panel's first half carries most of the gain. The second-half interval includes zero. A last position has no later input within its sequence, yet earlier assignments can depend on it through the joint optimization. Recomputing attention lets those assignments affect its loss. The last row therefore offers a sensitivity check with fewer targets. It cannot establish a causal decoding gain.}
+{追加组的差异大多出现在序列前半段，后半段的区间跨零。即使段末位置之后没有同序列输入，更早位置的分派仍可通过整批优化依赖该段末位置。重新计算注意力后，早先的分派又会影响段末损失。因此末行只能作为目标数较少的敏感性检验，无法据此断言逐词元解码有收益。}
+
+\lead{\bi{An absolute screen.}{相对原生路由的门槛。}}
+\bi{Under the earlier study thresholds of at most 0.005 additional nats/token and at most one percentage point of accuracy loss, \score{} and \keep{} meet both criteria in 30 and 31 of the initial 32 books, and 39 and 41 of the additional 44. A favorable paired mean does not imply a gain over native routing.}
+{沿用早期研究设定的门槛，即比原生路由每词元最多增加 0.005 纳特、准确率最多下降 1 个百分点。原 32 本中，\score{} 和 \keep{} 分别有 30 本和 31 本同时达标。追加 44 本中分别为 39 本和 41 本。两种均衡方案之间的相对优势无法推出相对原生路由也有收益。}

@@ -1,0 +1,36 @@
+\section{\bi{Holding edited positions and incoming experts fixed}{固定改派位置与新专家的对照}}
+\label{app:g}
+\bi{Why examine first choices at all? An earlier experiment changed the same positions in two ways. In the initial 32 books a history-based bias (Carry) selected the positions where its pair differed from the native pair. For each edited row take the highest-scoring newcomer $j$ in Carry's set, breaking ties by lower ID. With native experts $f$ and $g$ in rank order, force either $\{f,j\}$ or $\{g,j\}$. Keep all other rows native. Renormalize the selected native probabilities and rerun the remaining network.}
+{为什么关心首选？早期实验对相同的一组位置做了两种改派。取原 32 本，先用基于历史批次的偏置策略 Carry，找出它选的专家组合与原生组合不同的位置。逐行在 Carry 新引入的专家中选原始分数最高的 $j$，同分时取小编号。设原生首选、次选分别为 $f,g$，两种干预分别指定 $\{f,j\}$ 和 $\{g,j\}$。其他行保留原生分派。对入选专家的原始概率重新归一化，并重算后续网络。}
+
+\begin{figure}[H]
+\centering
+\art[.9]{pairs}
+\caption{\bi{\textbf{Paired NLL increases over native, in nats/token.} A thin line connects the same book, a thick line connects means. The two layers have different scales. In both, keeping the first choice gives lower NLL in all 32 pairs.}
+{\textbf{相对原生路由的 NLL 增量，单位为每词元纳特。}细线连接同一本书，粗线连接均值。两层纵轴尺度不同。在每一层的 32 对比较中，保留首选的 NLL 都更低。}}
+\label{fig:pairs}
+\end{figure}
+
+\begin{table}[H]
+\caption{\bi{\textbf{What else changes.} Edited rows (\%), mean discarded probability mass relative to native, and mean batch peaks for the edited layer and the whole network. Changes in NLL and accuracy (percentage points) use native routing as reference.}
+{\textbf{还改变了哪些量。}依次为改派行占比（\%）、相对原生的平均概率质量损失、干预层和全网的每批峰值均值。NLL 与准确率（百分点）均报告相对原生的变化。}}
+\label{tab:controls}
+\centering\small\appline
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}clrrrrrr@{}}
+\toprule
+\bi{Layer}{层}&\bi{Policy}{策略}&\bi{Edited}{改派}&\bi{Mass}{质量损失}&\bi{Layer peak}{本层峰值}&\bi{All layers}{全网峰值}&$\Delta$NLL&$\Delta$\bi{Acc.}{准确率}\\
+\midrule
+\appControls
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\bi{Carry changed 974,239 rows at layer 1 and 340,147 at layer 4 out of 1,474,560 per layer. Two newcomers appeared in 10,315 and 854 rows respectively. Keeping the second minus keeping the first yields $0.972831$ $[0.939207,1.007666]$ and $0.020306$ $[0.018787,0.021813]$ nats/token (95\% paired book bootstrap, 20,000 draws, seed 27122026). Loads and gate mass differ substantially. This contrast motivated the equal-load experiment in \Sref{quality}.}
+{每层共 1,474,560 行。Carry 在第 1、4 层分别改变了 974,239 和 340,147 行，其中 10,315 和 854 行同时换入两位新专家。保留次选减保留首选的 NLL 差依次为每词元 $0.972831$ $[0.939207,1.007666]$ 和 $0.020306$ $[0.018787,0.021813]$ 纳特（按书配对重采样 20,000 次，种子 27122026，95\% 区间）。两种干预的负载和门控概率质量差别很大。这促成了\Sref{quality} 的等负载实验。}
+
+\lead{\bi{How positions were selected.}{如何选出改派位置。}}
+\bi{Carry starts each book at zero. After observing the native expert peak $p$ of a completed batch, set $h'=p-\lfloor0.70(p-720)\rfloor$. On scores rounded to a $2^{-40}$ grid, use up to 64 simultaneous updates as in \eqref{eq:prop} with $H=h'$, subtracting two grid units from the order statistic before taking the minimum. Use the resulting biases on the next batch.}
+{每本书以零偏置开始。观察已结束批次的原生专家峰值 $p$ 后，取 $h'=p-\lfloor0.70(p-720)\rfloor$。将分数舍入到 $2^{-40}$ 网格，按式~\eqref{eq:prop} 令 $H=h'$，每次先从顺序统计量减去两个网格单位，再取较小值，最多同步更新 64 轮。所得偏置用于下一批。}
+
+\bi{At layer 4 Carry lost its original load comparison. Mean peak divided by 720 minus one was 0.27962 versus 0.20538 for a damped quantile update targeting 720 (32\% new weight). Carry was worse on 31 of 32 books, with a smaller NLL penalty, 0.000948 versus 0.001758. Both the target and the update differ.}
+{第 4 层的早期负载比较中，Carry 未胜出。以平均峰值除以 720 再减 1 衡量，Carry 为 0.27962，以 720 为目标、赋予新值 32\% 权重的阻尼分位数更新为 0.20538。Carry 在 32 本中有 31 本负载表现较差，但 NLL 增量较小，为 0.000948 对 0.001758。两者的目标与更新方式都有差异。}

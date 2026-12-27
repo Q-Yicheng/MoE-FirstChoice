@@ -1,0 +1,36 @@
+\begin{abstract}
+\bi{An overloaded expert may have enough capacity for every token that ranks it first. How many first choices does a shared routing bias unnecessarily displace? Given the first choices and the actual dispatch, we compute the exact number recoverable at identical expert loads. With a common tie order this number is also the minimum swap distance from a bias-induced dispatch to optimal retention. Under a relaxed cap that still forces every expert to be used, we certify individual requests that no feasible bias can serve. In 425 of 704 OLMoE layer--batch pairs, exact balance permits retaining all first choices. In 422 of those 425, no shared bias can do so. On TinyMoE, even 10\% spare capacity leaves a provable gap in 613 of 704 batches. At equal loads, prioritizing first choices slightly reduces the language-loss penalty in an offline intervention.}
+{一位专家即使超载，也可能有能力接下所有把它排第一的词元。共享路由偏置会多牺牲多少首选？给定原首选和实际分派，我们精确计算在各专家负载不变时能挽回多少首选。若同分采用统一优先序，这个数也是把偏置分派修到最优所需的最少两两交换次数。放宽容量后，只要每位专家仍必须接收词元，就能逐项排除一部分任何可行偏置都无法满足的请求。OLMoE 的 704 个层与批次组合中，425 个本可在完全均衡时保住所有首选，其中 422 个用任何均衡偏置都做不到。TinyMoE 第 4 层的 704 批中，即使多给 10\% 容量，仍可证明 613 批存在差距。等负载的离线干预显示，优先保住首选能挽回一小部分语言建模损失。}
+\end{abstract}
+
+\section{\bi{Introduction}{引言}}
+\label{sec:intro}
+
+\bi{When a mixture-of-experts (MoE) layer overloads one expert, a natural remedy is to lower its routing score for all tokens \citep{wang}. A token that ranks that expert first may then lose it to a token that already has its own first choice. A histogram of expert loads cannot reveal the exchange.}
+{混合专家模型（MoE）中的某位专家超载时，一种常用做法是对所有词元统一调低它的路由分数 \citep{wang}。结果可能是，某个把它排第一的词元失去了这个位置，另一个已经拿到自己首选的词元却仍能用它作次选。只看每位专家的负载，无法发现这笔交换。}
+
+\begin{figure}[t]
+\centering
+\art{swap}
+\caption{\bi{\textbf{One swap, identical loads.} Each token needs two experts. Bold scores mark native first choices. Adding $0.03$ to A and B gives the left allocation. Swapping B and C restores token 1's first choice without displacing token 2's. Each expert still serves one token.}
+{\textbf{交换一次，负载不变。}每个词元选两位专家，原首选分数用粗体标出。给 A、B 各加 $0.03$ 得到左侧分派。交换 B、C 即可挽回词元 1 的首选，同时保住词元 2 的首选。每位专家仍各接一个词元。}}
+\label{fig:swap}
+\end{figure}
+
+\bi{\Fref{swap} illustrates a conflict that better tuning cannot fix. Giving token 1 expert C instead of B requires $b_B-b_C\leq 0.02$. Giving token 2 expert B instead of C requires $b_B-b_C\geq 0.22$. The only other balanced allocation keeping both first choices assigns B to token 1 and A to token 2. It requires $b_A-b_C\leq 0.01$ and $b_A-b_C\geq 0.26$. Neither allocation is possible with a shared bias.}
+{\Fref{swap} 中的冲突无法靠更精细地调偏置来消除。要让词元 1 选 C 而放弃 B，需要 $b_B-b_C\leq 0.02$。要让词元 2 选 B 而放弃 C，又需要 $b_B-b_C\geq 0.22$。另一种保住两个首选的均衡分派是给词元 1 分 B、给词元 2 分 A，此时又要求 $b_A-b_C\leq 0.01$ 和 $b_A-b_C\geq 0.26$。共享偏置无法实现其中任何一种。}
+
+\bi{We separate the cost forced by capacity from the cost of applying the same score shift to every token. Our comparison grants the router the entire batch and arbitrary real shifts, removing delay, estimation and grid precision as explanations. We ask three questions.}
+{我们将容量迫使词元让出的首选与统一调分额外让出的首选分开计数。为排除反馈延迟、估计误差和偏置精度的影响，允许路由器读完整批分数并使用任意实数偏置。下文回答三个问题。}
+
+\lead{\bi{What can be repaired at fixed loads?}{负载不变时，怎样修复？}}
+\bi{One scan of first choices and selected sets gives an optimal swap budget for a shared bias. With strict score margins the excess can reach a $1-K/E$ fraction of the batch for top-$K$ routing among $E$ experts (\Sref{fixed}).}
+{将原首选与入选集合对照一遍，就能求出修复偏置分派所需的最少交换次数。\mbox{即使}选择边界严格分离，从 $E$ 位专家中选 $K$ 位时，额外丢失的比例也可达到 $1-K/E$（\Sref{fixed}）。}
+
+\lead{\bi{Does spare capacity suffice?}{多给名额就能解决吗？}}
+\bi{One assignment per expert gives sharp limits on relative biases. These limits yield a lower bound across all admissible loads and tie resolutions (\Sref{cap}).}
+{以每位专家为参照各解一次分派问题，可得到偏置差的精确上限。由此推出的损失下界覆盖所有允许的负载向量及同分处理方式（\Sref{cap}）。}
+
+\lead{\bi{Does the difference matter?}{这个差异有实际影响吗？}}
+\bi{On TinyMoE layer 4, about 64 fewer misses per batch accompany a reduction of 0.000326 nats per token relative to score maximization. Both interventions fare worse than native routing (Sections~\ref{sec:audit}--\ref{sec:quality}).}
+{在 TinyMoE 第 4 层，相比最大化门控总分，每批少丢约 64 个首选，同时每词元的预测损失减少 0.000326 纳特。两种干预均逊于原生路由（\Sref{audit}和第~\ref{sec:quality}~节）。}

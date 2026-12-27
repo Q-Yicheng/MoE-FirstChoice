@@ -1,0 +1,57 @@
+\section{\bi{How far can the counts alone take us under a looser cap?}{容量放宽后，单靠计数能推断多少？}}
+\label{app:c}
+\bi{The test in \Sref{cap} solves $E$ flows for each cap and inspects individual rows. A cheaper baseline uses only a single score maximizer $X$ at exact balance $h$, its served counts $u$, and the requests $c$. It requires one common tie order for the competing bias. The comparison below separates the value of score information from the choice of batches.}
+{\Sref{cap} 的检验在每档容量下需要解 $E$ 个流问题，并查看单个词元。一个开销较低的基线只需完全均衡时的一组总分最优解 $X$，以及它对应的首选满足数 $u$ 和请求数 $c$。该基线要求待比较的偏置采用统一同分顺序。下面在相同批次上比较，以区分分数信息带来的增益和批次选择的影响。}
+
+\lead{\bi{Count bound.}{计数下界。}}
+\bi{For $H=h+d\le T$, $d$ a nonnegative integer, put $a_i=\min(c_i,H)-u_i$ and sort these numbers in increasing order. Any dispatch $Y$ induced by a shared bias with common priority and $n_i(Y)\le H$ obeys}
+{令 $H=h+d\le T$，其中 $d$ 为非负整数。将 $a_i=\min(c_i,H)-u_i$ 升序排列。对任意一组共享偏置，若采用统一同分优先级且满足 $n_i(Y)\le H$，所得分派 $Y$ 必有}
+\[
+ M(Y)-D_H\ \ge\ L(d):=\sum_{j=1}^E[\,a_{(j)}-(j-1)d\,]_+,\qquad a_{(1)}\le\cdots\le a_{(E)}.
+\]
+
+\begin{proof}
+\bi{Take a weakly supporting bias $b$ for $X$ and a strictly supporting bias $b'$ for $Y$, perturbing its priority as in \Thref{repair}. Pair the experts removed from each row of $X$ with the experts inserted into that row of $Y$. For every pair $i\to j$, $s_{ai}+b_i\ge s_{aj}+b_j$ and $s_{ai}+b'_i<s_{aj}+b'_j$. Thus $b'_j-b_j>b'_i-b_i$. The exchange graph is acyclic.}
+{根据\Thref{repair}中的扰动方法，取弱支持 $X$ 的偏置 $b$ 和严格支持 $Y$ 的偏置 $b'$。逐行配对从 $X$ 移出的专家和向 $Y$ 加入的专家。每条边 $i\to j$ 满足 $s_{ai}+b_i\ge s_{aj}+b_j$ 且 $s_{ai}+b'_i<s_{aj}+b'_j$。因此 $b'_j-b_j>b'_i-b_i$，交换图无环。}
+
+\bi{The first vertex in topological order has no incoming edge. Every edge entering vertex $j\ge2$ crosses into the suffix starting at $j$. No edge leaves this suffix. Its net increase in seats is at most $(E-j+1)d$. The indegree ceilings therefore form the multiset $\{0,d,\ldots,(E-1)d\}$. Each additional served mark needs an incoming edge. For ceilings $v_i$, the unresolved deficit is at least $\sum_i[a_i-v_i]_+$. Pairing large deficits with large ceilings minimizes this sum, since for $a\le b$ and $v\le w$,}
+{拓扑序中第一点入度为零。进入第 $j\ge2$ 个点的边，均从外部进入以该点开头的后缀。没有边离开这段后缀，其席位净增量至多为 $(E-j+1)d$。故各列入度上界的多重集是 $\{0,d,\ldots,(E-1)d\}$。每多满足一个首选都需要一条入边。若第 $i$ 列上界为 $v_i$，则剩余缺口至少为 $\sum_i[a_i-v_i]_+$。大缺口配大上界时总和最小，因为对 $a\le b$、$v\le w$，有}
+\[
+ [a-v]_+ + [b-w]_+\ \le\ [a-w]_+ + [b-v]_+ . \qedhere
+\]
+\end{proof}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Same 697 batches in every row.} All admit a common priority at 720. The count columns give the number of positive bounds, books with at least one, mean and median over all 697. The last two columns count positive bounds from \Sref{cap} with flexible ties, before and after testing individual marks. Dashes indicate untested caps.}
+{\textbf{每行使用相同的 697 批。}这些批次在 720 席时均允许统一优先级。中间四列依次为计数下界为正的批数、至少有一批为正的书数、全体均值与中位数。最后两列为\Sref{cap}允许自由解同分时，逐词元检验前后下界为正的批数。横线表示未检验。}}
+\label{tab:slack}
+\centering\small\appline
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+$d$&$H$&$L>0$&\bi{Books}{书数}&\bi{Mean}{均值} $L$&\bi{Median}{中位数} $L$&\bi{Relative}{偏置差}&\bi{Token test}{逐词元}\\
+\midrule
+\appSlacks
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{Where counts lose power.}{计数何时失去辨别力。}}
+\bi{In \Aref{a} the three nonzero deficits at $d=8$ are $9,24,54$. The three largest ceilings are $40,48,56$, so $L(8)=0$. The same bound is already zero on every matrix at $d=16$. A zero bound leaves feasibility of preserving all attainable first choices open. At $d=72$ the token test still proves positive excess on 607 of these batches, plus 6 of the 7 omitted here, yielding the 613 in \Tref{cap}.}
+{在\Aref{a} 的例子中，$d=8$ 时仅有三个非零缺口 $9,24,54$，最大的三个上界为 $40,48,56$，所以 $L(8)=0$。到 $d=16$，所有矩阵的计数下界都降为零。下界为零时，能否保住所有原本可满足的首选仍未判定。即使 $d=72$，逐词元检验依然能在这里的 607 批上证明正差距。再加上未纳入本表的 7 批中的 6 批，便得到\Tref{cap}里的 613 批。}
+\lead{\bi{How tight is the certificate?}{下界离最优值有多远？}}
+\bi{On all 704 batches, also maximize $W$ with $n_i\le H$. Its solution $X_H$ is feasible for \eqref{eq:target} by \Lref{support} at its own loads. Thus $M(X_H)-D_H$ gives an upper bound. We recover prices $p\ge0$ such that $-p$ supports $X_H$ and $p_i=0$ on every underfilled column. Equality in the dual bound of \Aref{b} with $n_i$ replaced by $H$ certifies score optimality.}
+{在全部 704 批上，另求 $n_i\le H$ 时最大化 $W$ 的解 $X_H$。将其负载固定后，由\Lref{support} 知它是式~\eqref{eq:target} 的可行解，故 $M(X_H)-D_H$ 给出上界。恢复非负价格 $p$，验证 $-p$ 支持 $X_H$ 且未满列均有 $p_i=0$。在\Aref{b} 的对偶界中以 $H$ 替换 $n_i$，等号成立即证实总分最优。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Bounds on the best bias, flexible ties.} The first four statistics are means over 704 batches. The last three summarize interval widths. No interval closes and no upper bound equals zero.}
+{\textbf{允许灵活解同分时，最优偏置的额外损失范围。}前四个统计量为 704 批的均值，最后三列汇总区间宽度。没有一批上下界重合，也没有一批的上界为零。}}
+\label{tab:brackets}
+\centering\small\appline
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+$H$&$D_H$&\bi{Lower}{下界}&\bi{Upper}{上界}&\bi{Width}{宽度}&\bi{Median width}{宽度中位数}&\bi{Min.\ width}{最小宽度}&\bi{Max.\ width}{最大宽度}\\
+\midrule
+\appBrackets
+\bottomrule
+\end{tabular*}
+\end{table}

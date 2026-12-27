@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.npz binary
+*.pdf binary
+*.svg text eol=lf linguist-generated=true
+*.csv text eol=lf linguist-generated=true
+paper/venue/* linguist-vendored=true
+paper/short/data/*.tex linguist-generated=true

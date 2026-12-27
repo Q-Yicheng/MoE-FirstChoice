@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>MoE First Choice · 79 swaps</title>
+<style>
+:root { --ink:#0c242a; --green:#006e62; --mint:#78e9c6; --peach:#ffab80; --rust:#a04122; --muted:#496563; --rule:#d9e3dd; --paper:#f6f7f2; }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC",sans-serif; font-variant-numeric:tabular-nums }
+main, header, footer { width:min(1100px,92%); margin:auto }
+header,footer,.line {display:flex;align-items:center;justify-content:space-between;gap:12px}
+header { padding:23px 0 }
+.wordmark {display:flex;gap:12px;align-items:center;letter-spacing:-.04em;font-weight:800;font-size:21px}
+button, input {font:inherit;accent-color:var(--green);cursor:pointer}
+button {background:white;border:1px solid #bfd2cb; border-radius:10px; font-size:14px;font-weight:650;padding:10px 16px;color:var(--ink);line-height:1.25}
+button:hover {border-color:var(--green);background:#edf8f2}
+button:disabled {opacity:.42;cursor:default}
+button:focus-visible, input:focus-visible,a:focus-visible {outline:3px solid #ee9359;outline-offset:3px}
+.primary {background:var(--green);color:white;border-color:var(--green)}
+.primary:hover {background:#00554b}
+header button {padding:7px 16px;background:transparent}
+.hero {background:var(--ink);border-radius:22px;color:white;padding:26px 34px;display:grid;grid-template-columns:1.1fr 1fr;gap:7%;align-items:center}
+.label {font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.075em;color:var(--muted);text-transform:uppercase}
+.hero .label {color:#b9d1ce}
+.headline {display:flex;align-items:baseline;gap:16px;line-height:1.1;margin:8px 0 0;letter-spacing:-.065em;font-size:clamp(46px,6.2vw,76px);font-weight:780}
+.headline em {color:var(--mint);font-style:normal}
+.headline span {font-size:.58em;letter-spacing:0;color:#a7c2bd;align-self:center}
+.hero p {margin:12px 0 0;color:#d5e7e3;font-size:15px}
+#dots {display:grid;grid-template-columns:repeat(21,1fr);gap:5px 7px;max-width:400px;margin:auto}
+.dot {width:10px;height:10px;border-radius:100%;border:1.6px solid var(--peach);justify-self:center;align-self:center}
+.dot.open {border:none;background:#617b7c}
+.dot.done {border:none;background:var(--mint)}
+.legend {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:13px;margin:16px auto 0;max-width:420px;color:#f5faf7}
+.legend>span {display:flex;gap:6px;align-items:center}
+.controls {display:flex;align-items:center;gap:16px;padding:23px 2px}
+.controls button {white-space:nowrap}
+.controls input {min-width:50px;flex:auto}
+.controls label {min-width:114px;color:var(--muted);font-size:15px;font-weight:600}
+.panels {display:grid;grid-template-columns:1.04fr 1fr;gap:20px;align-items:stretch}
+article {min-width:0;background:white;border:1px solid var(--rule);border-radius:20px;padding:21px 26px}
+h2 {letter-spacing:-.035em;font-size:22px;margin:0 0 2px}
+p {margin:0}
+.meta {font-size:14px;color:var(--muted)}
+.gain {color:var(--green);font-weight:750}
+table {width:100%;border-collapse:collapse;font-size:14px;margin:14px auto 0;text-align:right}
+th,td {border-bottom:1px solid #e9eeeb;padding:5px 4px}
+th {font-size:12px;font-weight:600;color:var(--muted)}
+tr>*:first-child {text-align:left}
+.active {background:#ddf8ee}
+tfoot td {border:none;font-weight:700;padding-top:9px}
+.diagram {display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;row-gap:12px;margin:18px 0 15px}
+.diagram .meta {font-size:12px;font-weight:650}
+.token {font-size:15px;font-weight:680}
+.token small {display:block;color:var(--muted);font-weight:500;font-size:12px}
+.seats {display:flex;gap:7px}
+.seats span {background:#eaf0ec;border-radius:9px;font:700 18px/38px ui-monospace,monospace;text-align:center;width:min(38px,9vw)}
+.seats .teal {background:var(--green);color:white}
+.seats .rust {background:var(--rust);color:white}
+#explain {font-size:14px;min-height:48px;margin:8px 0 15px}
+hr {border:0;border-top:1px solid var(--rule);margin:12px 0}
+#delta {font:600 17px ui-monospace,monospace}
+footer {font-size:13px;color:var(--muted);padding:23px 0 36px;flex-wrap:wrap}
+a {color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
+noscript {display:block;margin:auto;max-width:800px}
+@media(max-width:830px) {
+  .hero {grid-template-columns:1fr;gap:24px;padding:24px}
+  .panels {grid-template-columns:1fr}
+  .controls {display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:14px 0}
+  .controls button {font-size:13px;padding:12px 7px}
+  .controls input {grid-column:2 / 4;grid-row:1;width:98%}
+  .controls label {min-width:0;font-size:13px}
+  #dots {gap:4px 3px}
+  .dot {width:8px;height:8px}
+  .legend {font-size:11px}
+  article {padding:17px}
+  .headline {font-size:54px}
+  .wordmark {font-size:18px}
+  header {padding:16px 0}
+  th,td {padding:6px 2px}
+  th {font-size:11px}
+}
+@media(max-width:360px) {
+  .hero {padding:18px 15px}
+  .hero .label {letter-spacing:.02em}
+  .headline {font-size:46px;gap:10px}
+  .hero p {font-size:14px}
+  .wordmark {font-size:16px;gap:7px}
+  .legend {font-size:10px;gap:4px}
+  .controls button {font-size:12px;padding-inline:3px}
+}
+</style>
+</head>
+<body>
+<noscript>Enable JavaScript to explore the swaps. 需要启用 JavaScript 才能查看交换步骤。</noscript>
+<header>
+  <div class="wordmark">
+    <svg width="35" height="28" viewBox="0 0 40 32" aria-hidden="true">
+      <g fill="none" stroke-width="5" stroke-linecap="round">
+        <path d="M4 4 C20 4 20 28 36 28" stroke="#ba5831"/>
+        <path d="M4 28 C20 28 20 4 36 4" stroke="#f6f7f2" stroke-width="11"/>
+        <path d="M4 28 C20 28 20 4 36 4" stroke="#006e62"/>
+      </g>
+    </svg>MoE First Choice
+  </div>
+  <button type="button" id="lang">简体中文</button>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <div class="label" data-i="kicker"></div>
+      <div class="headline">210 <span>→</span> <em id="misses">209</em></div>
+      <p data-i="metric"></p>
+    </div>
+    <div>
+      <div id="dots" aria-hidden="true"></div>
+      <div class="legend">
+        <span><i class="dot"></i><span id="fixed"></span></span>
+        <span><i class="dot open"></i><span id="left"></span></span>
+        <span><i class="dot done"></i><span id="saved"></span></span>
+      </div>
+    </div>
+  </section>
+  <div class="controls">
+    <label for="step" id="stepname"></label>
+    <input id="step" type="range" min="0" max="79" step="1" value="1">
+    <button id="prev" data-i="prev"></button>
+    <button id="next" class="primary" data-i="next"></button>
+    <button id="end" data-i="end"></button>
+  </div>
+  <div class="panels">
+    <article>
+      <h2 id="detail"></h2>
+      <p class="meta" data-i="seats"></p>
+      <div id="rowpairs" class="diagram"></div>
+      <p id="explain" aria-live="polite"></p>
+      <hr>
+      <div class="line"><span class="meta" data-i="delta"></span><span id="delta"></span></div>
+      <p class="meta" data-i="scoreNote"></p>
+    </article>
+    <article>
+      <h2 data-i="ledger"></h2>
+      <p class="meta" data-i="loadNote"></p>
+      <table>
+        <thead><tr><th data-i="expert"></th><th data-i="requests"></th><th data-i="load"></th><th data-i="kept"></th><th data-i="gained"></th></tr></thead>
+        <tbody id="body"></tbody>
+        <tfoot id="sum"></tfoot>
+      </table>
+    </article>
+  </div>
+</main>
+<footer>
+  <span>EasonQin · <span data-i="university"></span></span>
+  <span data-i="case"></span>
+  <a href="https://github.com/Q-Yicheng/MoE-FirstChoice" data-i="project"></a>
+</footer>
+<script type="application/json" id="batch">{"requested":[569,104,181,106,91,286,851,692],"served":[560,104,181,106,91,286,704,638],"loads":[720,720,720,720,720,720,720,720],"moves":[[2714,2858,0,2,1,1,6,-0.10147813707590103],[2642,2850,0,1,2,4,6,-0.16352270916104317],[2413,2799,0,3,4,2,6,-0.0873873196542263],[2408,2792,0,3,4,6,6,-0.11161864176392555],[1163,2779,0,2,4,7,7,-0.07642097771167755],[1024,2777,0,2,4,1,6,-0.06794710457324982],[673,2773,0,2,4,4,6,-0.12588902562856674],[510,2734,0,2,4,3,3,-0.13238118030130863],[84,2682,0,3,4,7,7,-0.006740376353263855],[2858,2653,6,2,1,1,1,-0.1304007926955819],[2850,2431,6,4,1,1,1,-0.10481388680636883],[2799,2261,6,3,2,0,0,0.04245039448142052],[2783,2153,6,1,3,0,0,-0.19104814529418945],[2781,1564,6,2,4,1,1,-0.09660204127430916],[2777,1315,6,2,1,5,5,-0.19181805849075317],[2773,1263,6,2,4,5,5,-0.1911067645996809],[2769,1230,6,4,5,5,5,-0.24197586998343468],[2723,902,6,1,5,5,5,-0.23997275158762932],[2722,899,6,4,5,5,5,-0.02331252209842205],[2715,799,6,4,5,5,5,-0.06084237527102232],[2650,784,6,2,1,1,1,-0.34561665914952755],[2635,750,6,2,5,5,5,-0.12722787633538246],[2597,739,6,0,3,1,1,-0.3107214756309986],[2574,156,6,0,1,5,5,-0.30748393200337887],[2549,103,6,0,1,1,1,-0.26795583218336105],[2789,2826,7,1,5,3,3,-0.26578331366181374],[2728,2790,7,1,5,4,4,-0.15151119232177734],[2639,2749,7,1,2,6,6,-0.22037917375564575],[2604,2746,7,4,2,2,2,-0.112272460013628],[2469,2705,7,2,4,6,6,-0.1129368245601654],[2392,2701,7,2,4,5,5,-0.08094960451126099],[2330,2687,7,2,4,4,4,-0.2219691714271903],[2245,2552,7,3,5,2,2,-0.19482656195759773],[2238,2529,7,2,4,3,3,-0.122843187302351],[2133,2496,7,4,5,0,0,-0.10183536261320114],[2113,2463,7,1,3,5,6,-0.19979507103562355],[2111,2452,7,4,5,3,3,-0.1289827898144722],[2048,2428,7,2,4,1,1,-0.1552914883941412],[2017,2400,7,2,4,3,6,-0.11792615801095963],[1945,2313,7,1,5,2,2,-0.17542964592576027],[1912,2270,7,2,3,1,6,-0.12119117379188538],[1879,2189,7,1,3,2,2,-0.20144563168287277],[1875,2180,7,2,5,1,1,-0.05316909775137901],[1865,2125,7,1,3,2,2,-0.09654973447322845],[1623,2112,7,4,5,3,6,-0.0911913774907589],[1621,2101,7,1,5,3,3,-0.08232193812727928],[1580,2091,7,4,5,5,5,-0.1122107058763504],[1550,2016,7,1,2,4,4,-0.2645626664161682],[1495,2000,7,1,3,2,2,-0.2618590220808983],[1467,1994,7,5,1,1,6,-0.2022050190716982],[1465,1898,7,1,3,2,2,-0.11977004632353783],[1445,1878,7,3,2,2,2,-0.21150665543973446],[1444,1863,7,5,3,3,3,-0.0831996351480484],[1409,1641,7,3,5,2,2,-0.06323739141225815],[1405,1582,7,1,4,3,3,-0.10254910960793495],[1403,1562,7,1,2,2,2,-0.3008330315351486],[1399,1527,7,5,1,1,1,-0.14573635160923004],[1397,1523,7,2,3,4,4,-0.36091553047299385],[1340,1433,7,2,5,6,6,-0.25624083541333675],[1321,1432,7,0,4,1,1,-0.2304976023733616],[1267,1394,7,1,4,2,2,-0.1331159844994545],[1141,1392,7,3,4,2,2,-0.09958508424460888],[1099,1347,7,4,1,1,1,-0.24037009291350842],[993,1346,7,3,5,5,5,-0.18222086504101753],[975,1342,7,5,2,2,2,-0.07225261628627777],[918,1305,7,2,1,1,1,-0.1524379989132285],[832,1299,7,4,5,1,1,-0.17373380810022354],[765,1166,7,2,3,3,3,-0.23226061463356018],[683,1078,7,4,5,0,0,-0.10748036578297615],[680,1076,7,1,3,2,2,-0.18891803734004498],[650,1063,7,2,4,1,1,-0.19551966711878777],[639,1030,7,1,2,2,2,-0.13395614176988602],[585,986,7,1,5,4,4,-0.1311662457883358],[580,935,7,2,1,1,1,-0.17426852136850357],[536,900,7,1,5,5,5,-0.2026435248553753],[506,868,7,4,5,2,2,-0.15731710009276867],[390,861,7,4,1,1,1,-0.1172691360116005],[316,848,7,2,3,3,3,-0.05319373309612274],[143,800,7,4,5,1,1,-0.15566213801503181]]}</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const {requested, served, loads, moves} = JSON.parse($("batch").textContent);
+const sum = (arr) => arr.reduce((x, y) => x + y, 0);
+const missed = sum(requested) - sum(served);
+const floor = sum(requested.map((c,i) => Math.max(0, c-loads[i])));
+const maximum = moves.length;
+if (missed !== 210 || floor !== 131 || maximum !== missed-floor) throw new Error("Unexpected record");
+const text = {
+  kicker: ["TinyMoE   /   Layer 4   /   2,880 tokens", "TinyMoE   /   第 4 层   /   2,880 个词元"],
+  metric: ["Missed first choices at the same expert loads", "各专家负载不变时，未满足的首选数"],
+  forced: ["forced","不可避免"], open:["to recover","待挽回"], saved:["restored","已挽回"],
+  step:["Swap","交换"], prev:["← Back","← 上一步"], next:["Next →","下一步 →"],
+  end:["Jump to end","跳到第 79 步"], reset:["Reset","回到起点"],
+  seats:["Each token receives two distinct experts.", "每个词元分给两位不同的专家。"],
+  preview:["First swap preview", "预览第一次交换"], swap:["Exchange ","第 "],
+  token:["Token", "词元"], before:["Before", "交换前"], after:["After", "交换后"],
+  wants:["Prefers ", "首选 "], delta:["Total change in gate score","门控总分累计变化"],
+  scoreNote:["This measures the original selected probabilities. Language loss was not measured for these swaps.",
+             "这里累加的是入选专家的原始概率。这组交换没有做语言损失评测。"],
+  ledger:["All eight loads stay fixed","八位专家，负载始终相同"],
+  loadNote:["Requests count native first choices only.", "请求数只统计原生首选。"],
+  expert:["Expert","专家"], requests:["Requests","请求"], load:["Load","负载"], kept:["Kept","已满足"],
+  gained:["Restored","已挽回"], total:["Total","合计"], university:["ShanghaiTech University","上海科技大学"],
+  case:["PG-19 · 40700 · Batch 0 · Appendix A","PG-19 · 40700 · 第 0 批 · 附录 A"],
+  project:["Paper and source ↗","论文与代码 ↗"]
+};
+let lang = (location.hash === "#zh" || (location.hash !== "#en" && navigator.language.startsWith("zh"))) ? 1 : 0;
+const t = (key) => text[key][lang];
+const dots = Array.from({length:missed}, (_,i)=>{
+  const dot = document.createElement("i");
+  dot.style.gridColumn = Math.floor(i/10)+1;
+  dot.style.gridRow = (i%10)+1;
+  $("dots").appendChild(dot);
+  return dot;
+});
+function cell(content, name) {
+  const el = document.createElement("div");
+  el.className = name;
+  el.textContent = content;
+  $("rowpairs").appendChild(el);
+  return el;
+}
+function seats(unchanged, changed, cls) {
+  const out = cell("", "seats");
+  for (const [id, color] of [[unchanged,""],[changed,cls]]) {
+    const span = document.createElement("span");
+    span.textContent = id; span.className = color; out.appendChild(span);
+  }
+}
+function render(){
+  const k = Number($("step").value);
+  const [a,b,i,j,x,y,f] = moves[Math.max(k-1,0)];
+  const gained = served.map(()=>0);
+  let cost = 0;
+  for (let r=0;r<k;r++){ gained[moves[r][2]]++; cost+=moves[r][7]; }
+  $("misses").textContent=missed-k;
+  $("fixed").textContent=floor+" "+t("forced");
+  $("saved").textContent=k+" "+t("saved");
+  $("left").textContent=(maximum-k)+" "+t("open");
+  $("stepname").textContent=t("step")+" "+k+" / "+maximum;
+  $("prev").disabled=k===0; $("next").disabled=k===maximum;
+  $("end").textContent=k===maximum?t("reset"):t("end");
+  dots.forEach((dot,r)=>{dot.className = r<floor ? "dot" : r<floor+k ? "dot done" : "dot open"});
+  $("detail").textContent= k===0 ? t("preview") : t("swap")+k+(lang?" 次交换":"");
+  $("rowpairs").replaceChildren();
+  for (const key of ["token","before","after"]) cell(t(key),"meta");
+  for (const [row,mark,id,old,now,cl] of [[a,i,x,j,i,"teal"],[b,f,y,i,j,"rust"]]){
+    const label=cell("#"+row,"token");
+    const small=document.createElement("small");
+    small.textContent=t("wants")+mark;
+    label.appendChild(small);
+    seats(id,old,cl==="teal"?"rust":"teal");
+    seats(id,now,cl);
+  }
+  const first = lang ? "词元 "+a+" 拿回首选专家 "+i+"。" : "Token "+a+" gets its first choice, expert "+i+". ";
+  const other = lang ? "词元 "+b+(f===y?" 仍保有首选 ":" 仍未拿到首选 ")+f+"。" :
+                        "Token "+b+(f===y?" keeps its first choice, ":" still misses its first choice, ")+f+".";
+  $("explain").textContent=k?first+other:(lang?"当前是共享偏置产生的原始分派。点击下一步执行上面的交换。":
+    "The shared bias produced the starting assignment. Select Next to apply this exchange.");
+  $("delta").textContent=cost.toFixed(5);
+  $("body").replaceChildren(); $("sum").replaceChildren();
+  for (let h=0;h<=loads.length;h++){
+    const last=h===loads.length;
+    const tr=document.createElement("tr");
+    if(k && h===i) tr.className="active";
+    const vals = last ? [t("total"),sum(requested),sum(loads),sum(served)+k,k] :
+                        [h,requested[h],loads[h],served[h]+gained[h],gained[h]];
+    vals.forEach((value,idx)=>{
+      const td=document.createElement("td");
+      td.textContent=typeof value==="number"?value.toLocaleString("en-US"):value;
+      if(idx===4 && value>0) td.className="gain";
+      tr.appendChild(td);
+    });
+    $(last?"sum":"body").appendChild(tr);
+  }
+}
+function translate(){
+  document.documentElement.lang=lang?"zh-CN":"en";
+  document.title=lang?"MoE First Choice · 79 次交换":"MoE First Choice · 79 swaps";
+  $("lang").textContent=lang?"English":"简体中文";
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent=t(el.dataset.i));
+  render();
+}
+function set(k){ $("step").value=k; render(); }
+$("step").addEventListener("input",render);
+$("prev").onclick=()=>set(Number($("step").value)-1);
+$("next").onclick=()=>set(Number($("step").value)+1);
+$("end").onclick=()=>set(Number($("step").value)===maximum?0:maximum);
+$("lang").onclick=()=>{ lang=1-lang;translate(); };
+translate();
+</script>
+</body>
+</html>

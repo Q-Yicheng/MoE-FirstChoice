@@ -1,0 +1,43 @@
+\section{\bi{All sixteen OLMoE layers at two load targets}{两种负载条件下的 OLMoE 全部十六层}}
+\label{app:e}
+\bi{For each of 44 books we record the first batch of the native OLMoE-0924 forward pass. Each of its 16 layers supplies one $2{,}880\times64$ matrix. We analyze each matrix in isolation. The first comparison fixes all 64 loads at $2{,}880\cdot8/64=360$. The second replays a particular routing decision at cap 400 and holds its resulting loads fixed.}
+{对 44 本书分别记录 OLMoE-0924 原生前向的第一批，每本的 16 层各产生一张 $2{,}880\times64$ 分数矩阵。逐张矩阵独立分析。第一组比较将全部 64 列负载固定为 $2{,}880\cdot8/64=360$。第二组重放容量为 400 时某一路由器的实际分派，再固定其产生的整组负载。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Layer-wise decomposition.} Each row summarizes 44 matrices. Bars denote means per batch. Range is the minimum and maximum $G$. The $+$ columns count matrices with $G>0$. $U$ counts unique score maxima at fixed loads. The fraction restricts to matrices with $D=0$, with a dash for an empty subset.}
+{\textbf{逐层分解。}每行汇总 44 张矩阵。横线表示每批均值。范围给出 $G$ 的最小值和最大值，$+$ 列统计 $G>0$ 的矩阵数。$U$ 表示固定负载下总分最优解唯一的矩阵数。分数一列仅在 $D=0$ 的子集中计算正差距比例，空集用横线表示。}}
+\label{tab:layers}
+\centering\small\appline
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}crrrrrrrrr@{}}
+\toprule
+&\multicolumn{7}{c}{\bi{Exact balance at 360, flexible ties}{每列 360 席，允许灵活解同分}}&
+\multicolumn{2}{c}{\bi{Cap 400, replay}{上限 400，重放}}\\
+\cmidrule(lr){2-8}\cmidrule(l){9-10}
+\bi{Layer}{层}&$\bar D$&$\bar M$&$\bar G$&\bi{Range}{范围}&$+$&$U$&$+\mid D=0$&$\bar G$&$+$\\
+\midrule
+\appLayers
+\midrule
+\bi{All}{全体}&\num{deepfloor}&\num{deeplost}&\num{deepmean}&0--269&\num{deeppositive}&\num{deepcommon}&\num{deepfreepos}/\num{deepfree}&\num{gridmean}&\num{gridpositive}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{Two reasons to miss a mark.}{失去首选的两种原因。}}
+\bi{At layer 3, concentrating requests on a few experts accounts for nearly the entire shortfall. At layer 11 the capacity floor is zero in all 44 books, yet 43 have extra misses. Layer 14 has the largest mean excess. These observations use the same books and the same number of seats. A ranking by total misses would place layer 3 ahead of layer 14, whereas the recoverable counts reverse that ranking.}
+{第 3 层几乎全部损失都能由首选请求过度集中解释。第 11 层所有 44 本书的容量损失下界均为零，却仍有 43 本出现额外损失。平均额外损失最大的是第 14 层。这些观察来自相同书目与相同席位总数。按总损失排序，第 3 层排在第 14 层之前。按可挽回的数量排序，两者次序颠倒。}
+
+\lead{\bi{What the replay controls.}{重放控制了什么。}}
+\bi{For each row, sort the unrounded stored probabilities plus the archived integer offsets times $2^{-24}$, breaking ties by smaller ID. The repair changes no column load. A cap of 400 gives $TK-63H=-2{,}160$, outside \Thref{vertex}. The last two columns therefore quantify the room for repair of these specific dispatches. They leave the best possible shared bias at cap 400 undetermined.}
+{逐行将存储的原始概率与归档的整数偏置乘 $2^{-24}$ 后相加排序，遇到同分时小编号优先。修复前后每列负载完全相同。容量 400 对应 $TK-63H=-2{,}160$，超出\Thref{vertex}的适用范围。因此末两列衡量这些具体分派的可修复空间。容量为 400 时最好的共享偏置能做到什么程度，仍待确定。}
+
+\lead{\bi{Precision and checkpoint checks.}{精度与模型版本复核。}}
+\bi{At the first gate the CPU FP32 runs for 0924 and 0125 give mean gaps of \num{septmean} and \num{janmean}. Both have positive gaps on all 44 matrices. These runs share the book IDs. None of these layer-wise counts measures the language loss of changing several layers together.}
+{在首层门控上，0924 和 0125 两版的 CPU FP32 结果分别给出 \num{septmean} 和 \num{janmean} 的平均差距，两者的 44 张矩阵均有正差距。这里复用相同书号。上述逐层计数无法衡量同时干预多层后的语言损失。}
+\lead{\bi{A reader's check on aggregation.}{如何检查汇总口径。}}
+\bi{Over the 704 exact-balance matrices, $175{,}471-120{,}760=54{,}711$ marks are recoverable, or 77.71 per matrix. Means in the table are rounded independently. The sum counts layer-specific requests. A position can contribute in several layers. Also, $G$ measures only the gap at realized loads. In a replay with $n_i\le H$ one has}
+{把 704 张完全均衡矩阵合并，可挽回的首选请求总数为 $175{,}471-120{,}760=54{,}711$，平均每张 77.71 个。表内均值独立舍入。这里逐层累计请求，同一个位置可能在多层计入。此外，$G$ 只衡量实际负载向量下的缺口。重放满足 $n_i\le H$ 时，有}
+\[
+ M(X)-D_H=G(X)+\bigl(D(n)-D_H\bigr)\ \ge\ G(X).
+\]
+\bi{The second term can only be addressed by changing the load vector. The swaps in this study target the first term.}
+{第二项只有改变负载向量才有可能消除。本研究的交换只处理第一项。}

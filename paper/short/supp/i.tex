@@ -1,0 +1,56 @@
+\section{\bi{Inputs, reproducibility and scope of verification}{数据来源、复现与核验范围}}
+\label{app:i}
+
+\lead{\bi{Model snapshots.}{模型快照。}}
+\bi{Revision prefixes are \texttt{0c1d097c} for TinyMoE-100M, \texttt{6d84c485} for OLMoE-1B-7B-0924 and \texttt{9b0c1aa8} for OLMoE-1B-7B-0125. Inference used PyTorch 2.6.0 with CUDA 12.4 for the GPU runs. The offline checks use Python 3.11 and NumPy 2.2.6. Generating new flow candidates uses OR-Tools 9.14.6206. The fast exclusion test uses C++17. The independent verifier requires neither a flow solver nor a GPU.}
+{TinyMoE-100M、OLMoE-1B-7B-0924 和 OLMoE-1B-7B-0125 的版本前缀依次为 \texttt{0c1d097c}、\texttt{6d84c485}、\texttt{9b0c1aa8}。推理使用 PyTorch 2.6.0，GPU 实验使用 CUDA 12.4。离线核验使用 Python 3.11 和 NumPy 2.2.6。生成新的流候选解需 OR-Tools 9.14.6206，快速排除检验用 C++17。独立核验无需流求解器或 GPU。}
+
+\lead{\bi{Book IDs in analysis order.}{按分析顺序列出书号。}}
+\bi{After the exclusions in \Sref{audit}, sort the PG-19 IDs by the SHA-256 digest of the ASCII string \texttt{past-v1/} followed by the decimal ID. For a tokenized book of length $N$, start at zero-based offset $\lfloor(N-46{,}560)/2\rfloor$. Reshape the next 46,560 IDs to $(16,30,97)$ in row-major order. Each sequence has an independent causal mask. The two tokenizers choose their spans separately.}
+{完成\Sref{audit} 的筛选后，将 ASCII 字符串 \texttt{past-v1/} 与十进制书号拼接，按 SHA-256 摘要排序。设分词后长度为 $N$，从零起算的位置 $\lfloor(N-46{,}560)/2\rfloor$ 开始，连续取 46,560 个词元，按行优先顺序排列为 $(16,30,97)$。每段使用独立的因果掩码，两种分词器各自选择片段。}
+
+{\small
+\lead{\bi{Initial 32.}{原组 32 本。}}\appIdsBooks.\par
+\lead{\bi{Additional 44.}{追加组 44 本。}}\appIdsMatch.\par
+}
+
+\lead{\bi{Portable checks.}{精简包内可执行的核验。}}
+\bi{Run the commands below from the archive root. The quick check includes two real matrices for book 40700. The TinyMoE example reproduces \Aref{a} and \Aref{d}. The OLMoE first-layer example at exact balance has $D=0$, $G=53$. Both include the stored scores and an assignment, with no text or token IDs.}
+{从归档根目录执行下列命令。快速核验包含书号 40700 的两张真实矩阵。TinyMoE 样例重现\Aref{a} 和\Aref{d}，OLMoE 首层样例在完全均衡时得到 $D=0$、$G=53$。两者均包含存储的分数和一组分派，不含原文和词元编号。}
+
+\begin{quote}\small\ttfamily
+sha256sum -{}-check -{}-quiet SHA256SUMS\\
+python3 -B paper/short/audit.py quick\\
+python3 -B paper/short/present.py\\
+python3 -B paper/short/supplement.py\\
+bash paper/short/build.sh
+\end{quote}
+
+\bi{On small instances breadth-first search checks the distance to the set of optimal repairs in 15,282 marked assignments, including 12,042 satisfying the strict order condition. A second check enumerates assignments in 552 fixed-load groups, 265 with multiple score optima. It compares the tie tests with enumeration and the bias extrema with all-pairs shortest paths over feasible loads. These checks complement the proofs.}
+{小规模实例使用广度优先搜索，在 15,282 个带首选标记的分派上核对到最优修复集合的距离，其中 12,042 个满足严格顺序条件。另一项检验逐一枚举 552 组固定负载下的分派，其中 265 组有多个总分最优解。将同分判据与枚举结果比较，并在各组可行负载上通过全源最短路复核偏置差极值。这些检查补充了数学证明。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Files behind the main results.} Paths are relative to \texttt{paper/short/data}. Counts refer to recorded matrices or paired batches. Some tables use the same matrices for different questions.}
+{\textbf{主要结果对应的文件。}相对于 \texttt{paper/short/data} 给出文件路径。数量以分数矩阵或配对批次计，同一张矩阵可用于不同问题。}}
+\label{tab:files}
+\centering\small\appline
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+\bi{Record}{文件}&\bi{What is checked}{核验内容}&\bi{Rows}{行数}\\
+\midrule
+\texttt{tiny.csv}&\bi{TinyMoE exact balance and swaps}{TinyMoE 完全均衡与交换次数}&1,728\\
+\texttt{olmoe.csv}&\bi{OLMoE exact balance, GPU and CPU}{OLMoE 在 GPU 和 CPU 上的完全均衡}&792\\
+\texttt{grid.csv}&\bi{Matched realized loads at cap 400}{容量 400，固定重放所得负载}&704\\
+\texttt{trials\_\{8,36,72\}.csv}&\bi{Exclusions and certified lower bounds}{逐词元排除与已证下界}&$3\times704$\\
+\texttt{brackets.csv}&\bi{Feasible upper bounds and interval widths}{可行上界与区间宽度}&$3\times704$\\
+\texttt{quality.csv}&\bi{Paired language-loss readouts}{配对语言损失读数}&1,216\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{Full replay.}{全量重放。}}
+\bi{The compact package includes the tables, figure sources, fixed-load solutions for OLMoE, relative-bias bounds, exclusion masks and cap-score witnesses. The commands \texttt{audit.py counts} and \texttt{audit.py bounds} also require the original frozen arrays under \texttt{results/past}. The first checks all reported assignments and the matched NLL tables. The second verifies every extremal bias and replays all 25,201 additional exclusions using an independent cutoff calculation. It also checks 2,112 feasible upper bounds and their dual objectives.}
+{精简包包含表格、绘图源码、OLMoE 固定负载解、偏置差上界、排除掩码和各档容量的可行分派。\texttt{audit.py counts} 和 \texttt{audit.py bounds} 还需要 \texttt{results/past} 下的原始冻结数组。前者核对固定负载分派和配对 NLL 表，后者复核所有偏置极值，并用独立的阈值计算重放全部 25,201 个新增排除结果，另核验 2,112 个可行上界及其对偶目标。}
+
+\bi{Rebuilding tables from stored outputs cannot verify the hardware that produced them. Running the original models again requires separate access to the checkpoints and text. All results concern frozen gates and the specified input distribution.}
+{从存储输出重建表格无法证明生成时所用的硬件。重新执行模型需要另行取得模型快照和文本。所有结论均受冻结门控与所选输入分布的限制。}

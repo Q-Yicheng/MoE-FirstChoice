@@ -1,0 +1,37 @@
+\section{\bi{Expert peaks, device load and two-GPU prefill time}{专家峰值、设备负载与双卡预填充耗时}}
+\label{app:h}
+\bi{We revisit an earlier controller experiment to clarify the scope of a load statistic. Two local L40S GPUs each own 32 contiguous experts in all 16 layers of OLMoE-0924. Each starts with 15 sequences of length 96. NCCL all-to-all transfers activations to experts and returns the results. Padded execution batches local expert matrices up to the local peak. Ragged execution processes each expert's actual rows separately.}
+{为界定负载指标能说明什么，我们回看一组早期控制器实验。同机两张 L40S 各自持有 OLMoE-0924 全部 16 层中连续编号的 32 位专家。每卡输入 15 段长度为 96 的序列。使用 NCCL 全互换通信发送激活并返回结果。填充实现将本地各专家补齐到卡内峰值后批量计算，变长实现对每位专家按实际行数单独计算。}
+
+\bi{Only the first gate receives feedback. Starting each book with zero bias, use the update in \Aref{g} on the completed batch with fixed target 720 and $K=8$. Reset recomputes from zero, Carry starts at the prior bias, and Once takes one Carry step. Reset and Carry allow up to 64 steps. The next batch can exceed 720. None of these policies runs the swaps in \Thref{repair}.}
+{仅第一层门控使用反馈。每本书从零偏置开始，对刚结束的批次采用\Aref{g} 的更新，目标固定为 720，$K=8$。Reset 从零重算，Carry 继承原偏置，Once 只做一步 Carry 更新。前两者最多更新 64 步。下一批负载仍可超过 720。这些策略均未执行\Thref{repair}的交换。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Full-model prefill, 128 batches.} Mean forward, feedback, total and 95th percentile total time in ms. Peaks are mean batch maxima over first-layer experts and over all layers. $\Delta$NLL is relative to native on the same backend. Feedback and total are summarized separately, so means need not add exactly.}
+{\textbf{整网预填充，共 128 批。}前向、反馈、总计为平均耗时，P95 为总时长第 95 百分位，单位均为毫秒。峰值为首层或全网专家的每批最大值再取平均。$\Delta$NLL 相对同一实现的原生路由。反馈与总时长分别汇总，均值未必严格相加。}}
+\label{tab:backend}
+\centering\small\appline
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+\bi{Backend}{实现}&\bi{Policy}{策略}&\bi{Forward}{前向}&\bi{Feedback}{反馈}&\bi{Total}{总计}&P95&\bi{First peak}{首层峰值}&\bi{All layers}{全网峰值}&$\Delta$NLL\\
+\midrule
+\appHardware
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\art[.9]{timing}
+\caption{\bi{\textbf{Total time minus native.} Each circle is one book's average over 16 paired batches. Diamonds show the eight-book means. Positive means slower.}
+{\textbf{总耗时减去原生耗时。}每个空心圆代表一本书的 16 个配对批次均值。菱形表示八本书的平均差。正值表示更慢。}}
+\label{fig:timing}
+\end{figure}
+
+\lead{\bi{Timing protocol.}{计时方法。}}
+\bi{Use the first eight initial books, two warm-up passes per configuration per book, then three repetitions per batch in shuffled order (PCG64, seed 27122139). Time from synchronized inputs and prior state to all vocabulary logits, then through the unoverlapped feedback update. Take the slower rank per repetition, then the median per batch. Include the first batch. Tokenization, loss evaluation, queues, decoding and KV-cache management are outside these windows.}
+{取原组前 8 本。每本每种配置预热两次，每批再按打乱的顺序重复三次（PCG64，种子 27122139）。从输入与先前状态就绪、双卡同步后开始，计至所有位置的词表输出完成，再计入串行反馈更新。每次取较慢卡的时间，每批取三次中位数。首批照常计入。分词、损失评估、排队、解码和 KV 缓存管理均在计时范围之外。}
+
+\lead{\bi{Why the timing can reverse.}{为何耗时变化方向会反转。}}
+\bi{In a separate first-layer replay starting with expert IDs ready, Carry reduces the heavier device's mean assignments from 13,096 to 11,839. Cross-device assignments barely change (11,517 to 11,513). Padded expert time falls from 20.62 to 16.13 ms, while ragged time goes from 22.35 to 22.22 ms. Full-model time includes the other 15 layers and the feedback cost. These numbers describe one implementation.}
+{另一次首层重放从已知专家编号开始。使用 Carry 后，较忙设备的平均分派量从 13,096 降到 11,839，跨卡分派量只从 11,517 降到 11,513。首层专家计算与通信在填充实现下从 20.62 降至 16.13 毫秒，在变长实现下从 22.35 变为 22.22 毫秒。整网还要承担其余 15 层和反馈的开销。以上结果仅反映这一组实现。}

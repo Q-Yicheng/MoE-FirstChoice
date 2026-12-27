@@ -1,0 +1,24 @@
+# Local environments and typesetting output
+.venv/
+.work/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.aux
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.synctex.gz
+*.tmp
+
+# Optional frozen inputs and local training artifacts
+results/past/
+*.safetensors
+*.pt
+*.ckpt
+*.zip
+.env
+.env.*
+INPUT_SHA256SUMS

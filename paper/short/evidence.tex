@@ -1,0 +1,85 @@
+\section{\bi{An audit of frozen routers}{冻结路由器的逐批检验}}
+\label{sec:audit}
+
+\begin{figure*}[t]
+\centering
+\art[.965]{records}
+\caption{\bi{\textbf{Equal loads can hide very different costs.} A. Each point is one TinyMoE batch from the additional 44 books. All 704 lie above equality. B. Each dot is a book's first batch at one OLMoE-0924 layer. Diamonds are layer means. Each layer starts from its own native activations. All panels allow the most favorable resolution of ties at exact balance.}
+{\textbf{相同负载下，首选的代价可以完全不同。}A. 每点为 TinyMoE 追加 44 本书中的一批，704 个点都在等值线上方。B. 每点为 OLMoE-0924 某层在一本书首批上的结果，菱形为各层均值。各层都从原生激活出发，单独检验。两图均要求完全均衡，并允许最有利的同分处理。}}
+\label{fig:records}
+\end{figure*}
+
+\lead{\bi{Data and scores.}{数据与打分。}}
+\bi{We reuse two PG-19 panels \citep{pg19}. Of 150 candidate book IDs, 76 survived prior-use exclusions and a minimum length of 46,560 tokens under both tokenizers. A fixed hash order split them into 32 initial and 44 additional books. Each tokenizer centers its own span, so text boundaries can differ. We divide each span into 16 batches of 30 nonoverlapping sequences of length 97. Positions 1--96 predict the next token, giving $T=2{,}880$. The additional books had been used for other routing questions. We treat this audit as exploratory.}
+{沿用两组 PG-19 文本 \citep{pg19}。从 150 个候选书号中排除先前用过的书号，再要求两种分词下长度均不少于 46,560，得到 76 本。按固定哈希顺序分为原 32 本与追加 44 本。两种分词各自截取居中一段，因此文本边界可不同。每段分成 16 批，每批 30 个互不重叠的 97 词元序列。第 1 至 96 个位置各预测下一个词元，因此 $T=2{,}880$。追加书目已用于其他路由问题，本节属于探索性分析。}
+
+\bi{Scores are stored FP32 softmax probabilities. We add offsets directly to these probabilities for selection. TinyMoE-100M \citep{tiny} uses CPU FP32. The first ID returned by its native top-$K$ call defines $f_a$. All native maxima here are unique. We use layers 1 and 4 for the initial books and layer 4 for the additional books. These layers were selected after earlier routing diagnostics. OLMoE-1B-7B-0924 \citep{olmoe} supplies all 16 native layers on the first batch of each additional book, with a BF16 backbone and FP32 gate probabilities. We mark the smallest-ID maximum on OLMoE, with one tied maximum among 2,027,520 rows. Two CPU FP32 checks use the first gate of the related 0924 and 0125 releases on the same books.}
+{分数为存储的 FP32 softmax 概率。选择时直接对这些概率加偏置。TinyMoE-100M \citep{tiny} 在 CPU 上以 FP32 运行，用原生前 $K$ 位操作返回的首个编号指定 $f_a$。该模型这里所有原始最高分均唯一。原书目考察第 1、4 层，追加书目考察第 4 层，选层参考了早期路由诊断。对 OLMoE-1B-7B-0924 \citep{olmoe}，取追加书目每本首批的全部 16 层原生门控，主干用 BF16，门控概率用 FP32。最高分同分时标记编号最小者，2,027,520 行中仅一行涉及此规则。另在相同书目上以 CPU FP32 检验同一模型系列 0924、0125 两版的首层。}
+
+\lead{\bi{Exactness.}{如何保证精确。}}
+\bi{A min-cost flow proposes each allocation \citep{ortools}. For verification, we scale each stored binary32 matrix to exact integers by a common power of two. We check the degrees and all inequalities \eqref{eq:graph}. The tight edges have zero reduced length. A directed cycle of such edges witnesses nonuniqueness. Conversely, any other optimum differs by cycles of tight exchanges, since row and column counts agree and the total score is unchanged.}
+{先由最小费用流给出候选分派 \citep{ortools}，再将每个存储的 binary32 矩阵整体乘以同一个二的幂，精确化为整数。逐项核对行列计数和不等式~\eqref{eq:graph}。取等号的边构成有向环即可证明解不唯一。反过来，另一个最优解与原解的差必能分解成这样的环，因为行列计数相同且总分不变。}
+
+\bi{To check that \emph{every} optimum gives the reported $u$, label a tight edge by the change in the vector of retained counts. Within each strongly connected component, assign vector potentials whose differences equal the edge labels. Consistency makes every cycle sum zero. This check passed for all matrices in \Tref{counts}. We also executed the swap repair on each proposed assignment and checked all degrees and first counts.}
+{为核验\emph{所有}最优解都有表中所用的 $u$，把每条取等边标上该次替换带来的首选保留数向量变化。在每个强连通分量内，求顶点向量，使沿边的向量差等于边标。若一致，每个环上的变化和必为零。\Tref{counts} 的全部矩阵均通过检验。我们还对每个候选分派实际执行了交换修复，逐列核对负载和首选数。}
+
+\begin{table}[t]
+\caption{\bi{\textbf{Exact balance.} $D_h$ is the unavoidable mean, $M$ the mean for any balanced bias with flexible ties, and $G$ their difference. The final column counts matrices with $G>0$. Means per 2,880 tokens are rounded separately.}
+{\textbf{完全均衡。}$D_h$ 为必需丢失数，$M$ 为允许灵活处理同分时任意均衡偏置的丢失数，$G$ 为两者之差。前三项均按每 2,880 个词元取平均后分别四舍五入，末列为 $G>0$ 的矩阵数。}}
+\label{tab:counts}
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\bi{Gate / books}{门控与书数} & $D_h$ & $M$ & $G$ & $G>0$\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{TinyMoE}\quad $K=2,\ E=8,\ h=720$}\\
+\bi{L1 / 32}{第 1 层 / 32} & \num{tinyonefloor} & \num{tinyonelost} & \num{tinyonemean} & \num{tinyonepositive}/512\\
+\bi{L4 / 32}{第 4 层 / 32} & \num{tinyfourfloor} & \num{tinyfourlost} & \num{tinyfourmean} & \num{tinyfourpositive}/512\\
+\bi{L4 / 44}{第 4 层 / 44} & \num{extrafloor} & \num{extralost} & \num{extramean} & \num{extrapositive}/704\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{OLMoE}\quad $K=8,\ E=64,\ h=360$\quad\bi{44 books}{44 本}}\\
+\bi{0924 GPU, L1--16}{0924 GPU 全层} & \num{deepfloor} & \num{deeplost} & \num{deepmean} & \num{deeppositive}/704\\
+\bi{0924 CPU, L1}{0924 CPU 首层} & \num{septfloor} & \num{septlost} & \num{septmean} & \num{septpositive}/44\\
+\bi{0125 CPU, L1}{0125 CPU 首层} & \num{janfloor} & \num{janlost} & \num{janmean} & \num{janpositive}/44\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{\bi{Where the cost comes from}{额外丢失发生在哪里}}
+
+\bi{The cleanest test is $D_h=0$. In these matrices all first choices fit simultaneously. On OLMoE, \num{deepfreepos} of \num{deepfree} such matrices still lose first choices with every bias attaining exact balance. On TinyMoE layer 4 the corresponding count is \num{extrafreepos} of \num{extrafree} on the additional panel. TinyMoE layer 1 on the initial books behaves differently. About 2,158 misses per batch are unavoidable and only 14 \emph{in total} are extra across 512 batches. The layer with more misses can offer less room for repair.}
+{最直接的检验是 $D_h=0$，即所有首选可以同时满足。OLMoE 中有 \num{deepfree} 个这样的矩阵，其中 \num{deepfreepos} 个在所有满足完全均衡的共享偏置下仍会丢首选。TinyMoE 第 4 层追加书目中，对应的 \num{extrafree} 批全部如此。原 32 本书的第 1 层则完全不同，每批约 2,158 个首选必然丢失，512 批加在一起却仅有 14 个额外丢失。丢得最多的层，留给改派的空间反而可能最小。}
+
+\bi{\Fref{records} shows substantial variation within OLMoE. At layer 3 the mean forced cost is 1,391.23 and the excess is 5.89. At layer 14 these become 20.59 and 137.82. These are repeated measures on 44 books. They do not represent 704 independent documents or a jointly rerouted network.}
+{\Fref{records} 显示 OLMoE 内部的层间差异也很大。第 3 层平均必需丢失 1,391.23 个，额外丢失 5.89 个。第 14 层这两项分别为 20.59 和 137.82。这里在 44 本书上做了重复测量，不能按 704 篇独立文档处理，也没有把各层的改派同时送入网络。}
+
+\lead{\bi{One common tie rule.}{统一同分优先序。}}
+\bi{By \Lref{support}, only \num{extracommon}/704 additional TinyMoE matrices and \num{deepcommon}/704 OLMoE matrices allow exact balance under a global priority. Among those, \num{extracommonpos} and \num{deepcommonpos} respectively have positive gaps. On the \num{extracommon} TinyMoE batches, the mean is \num{extrastrictlost} misses against \num{extrastrictfloor} required, an excess of \num{extrastrictmean}. The other seven batches are infeasible under that tie rule and remain in the flexible-tie analysis.}
+{由\Lref{support}，若固定统一优先序，TinyMoE 追加组只有 \num{extracommon}/704 批、OLMoE 只有 \num{deepcommon}/704 个矩阵可以恰好均衡，其中分别有 \num{extracommonpos} 和 \num{deepcommonpos} 个的差距为正。TinyMoE 这 \num{extracommon} 批平均丢失 \num{extrastrictlost} 个首选，最少只需丢 \num{extrastrictfloor} 个，额外丢失 \num{extrastrictmean} 个。其余七批在统一优先序下无解，在允许灵活处理同分的分析中仍全部保留。}
+
+\subsection{\bi{Two distinct tests with spare capacity}{容量放宽后的两种检验}}
+
+\begin{table}[t]
+\caption{\bi{\textbf{All biases under a relaxed cap.} TinyMoE layer 4, 704 batches. Two columns count positive certificates before and after the token test. The last column averages the final lower bound over all batches, including zeros.}
+{\textbf{放宽容量后对所有偏置的保证。}TinyMoE 第 4 层共 704 批。中间两列为逐词元检验前后可证明差距为正的批数，末列是含零在内的最终下界均值。}}
+\label{tab:cap}
+\centering\small
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+$H$ & $D_H$ & \bi{Relative limits}{仅偏置差} & \bi{Token test}{逐词元} & \bi{Mean bound}{下界均值}\\
+\midrule
+728 & \num{cap8floor} & \num{cap8base} & \num{cap8full} & \num{cap8mean}\\
+756 & \num{cap36floor} & \num{cap36base} & \num{cap36full} & \num{cap36mean}\\
+792 & \num{cap72floor} & \num{cap72base} & \num{cap72full} & \num{cap72mean}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\bi{\Tref{cap} permits the load vector to vary. For the first certificate, count a first choice $i$ as impossible when at least $K$ rivals satisfy $s_{aj}-U_{ji}>s_{ai}$. Then try the remaining misses of a balanced optimum with the token test, alternating \eqref{eq:prop} and relative bounds for at most 24 rounds per exception. A mark served by any known feasible assignment needs no test. We independently replayed all 25,201 additional exclusions across the three caps using full sorts in place of the optimized cutoff kernel. At 10\% slack the certified count rises from \num{cap72base} to \num{cap72full} batches, spanning all 44 books. Zero means inconclusive. The test may require $\binom{E-1}{K-1}$ trials per mark. We use it only at $E=8,K=2$.}
+{\Tref{cap} 允许负载向量改变。先统计至少有 $K$ 位对手满足 $s_{aj}-U_{ji}>s_{ai}$ 的首选 $i$，它们一定无法保留。再对一组均衡最优解中其余丢失的首选逐个检验，每个例外集合最多交替执行式~\eqref{eq:prop} 和偏置差更新 24 轮。已有可行分派保住的首选无需再试。对三档容量下逐词元检验新增的 25,201 个排除判断，我们另用完整排序独立复核了每一项。容量增加 10\% 时，能确认存在差距的批数从 \num{cap72base} 增至 \num{cap72full}，覆盖全部 44 本书。零下界表示无法判断。每个请求最多需考察 $\binom{E-1}{K-1}$ 个例外集合，因此仅在 $E=8,K=2$ 上使用。}
+
+\bi{For OLMoE we instead fix the actual loads of a particular router. We replay previously computed quantile-balancing offsets on a $2^{-24}$ grid with cap 400 and lower-ID tie priority. All 704 reach a peak of 400. Keeping the entire realized histogram fixed, \Thref{repair} recovers \num{gridmean} first choices on average, with positive gaps in \num{gridpositive} matrices. A different bias could change that histogram, so this result has a narrower scope than \Tref{cap}.}
+{对 OLMoE，我们另行固定一种路由器的实际负载。回放先前求得的分位数均衡偏置，网格间距为 $2^{-24}$，上限为 400，同分时小编号优先。704 个矩阵的实际峰值都是 400。固定各自完整的实际负载向量，\Thref{repair}平均能挽回 \num{gridmean} 个首选，\num{gridpositive} 个矩阵有正差距。另一组偏置仍可改变负载向量，故这一结论适用范围窄于\Tref{cap}。}

@@ -1,0 +1,53 @@
+\section{\bi{Tracing a single impossible first choice with 10\% slack}{容量放宽 10\% 后，逐步检验一个无法满足的首选}}
+\label{app:d}
+\bi{Return to \Aref{a} and raise the per-expert cap from 720 to 792. Every expert must serve at least $\ell=5{,}760-7\cdot792=216$ tokens. For each reference $r$ solve a flow with load 216 at $r$ and 792 elsewhere, then compute $U$ by \Thref{vertex}. Row 1405 prefers expert 7, yet receives $\{1,4\}$ at exact balance. Might a new bias and new loads now give it expert 7?}
+{回到\Aref{a} 的批次，把每位专家的容量从 720 提到 792。每列至少承担 $\ell=5{,}760-7\cdot792=216$ 个词元。依次以每位专家 $r$ 为参照，令其负载为 216、其余各列为 792，解流问题，再由\Thref{vertex} 计算 $U$。第 1405 行首选专家 7，完全均衡时却得到 $\{1,4\}$。如果允许改变偏置和负载，它能否拿回专家 7？}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Inputs to the test.} Values rounded for display. The last row bounds $b_j-b_7$ from above. To test for a rival that always beats 7, the corresponding lower bound is $-U_{j7}$.}
+{\textbf{检验输入。}表中数值经舍入。末行为 $b_j-b_7$ 的上界。若要判断某位竞争者是否总能胜过 7，则要用对应的下界 $-U_{j7}$。}}
+\label{tab:case}
+\centering\small\appline
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+\appRaw
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{Seven exhaustive cases.}{穷尽七种情形。}}
+\bi{Set $b_7=0$. Since $K=2$, at most one rival may strictly beat 7. Allow one exception $j$, including cases where no rival wins. Set $z_j=U_{7j}$ and $z_m=s_{a7}-s_{am}$ for every other $m$. Apply $z_m\leftarrow\min_r(z_r+U_{rm})$ simultaneously. For example, allowing expert 4 as the exception initially leaves $2^{33}z_4=1{,}548{,}649{,}856$ after this step.}
+{固定 $b_7=0$。由于 $K=2$，最多一位竞争者能严格超过 7。枚举唯一可例外的专家 $j$，这也涵盖无人胜出的情况。令 $z_j=U_{7j}$，其余各列取 $z_m=s_{a7}-s_{am}$。然后同步执行 $z_m\leftarrow\min_r(z_r+U_{rm})$。以 4 为例外时，这一步后得到 $2^{33}z_4=1{,}548{,}649{,}856$。}
+
+\bi{One round computes the 793rd smallest threshold for every expert across all 2,880 rows by \eqref{eq:prop}, then reapplies the relative bounds. The rival cutoff equals the third-highest shifted value if the tested expert is at least tied for second, and the second-highest otherwise. This handles boundary ties without choosing a winner. For exception 4, the bound on $b_7$ stays at zero for four rounds and becomes negative in round five.}
+{每轮按式~\eqref{eq:prop} 对每位专家取 2,880 行中第 793 小的阈值，再应用偏置差上界。若被检验专家的调整后分数至少达到全行第二高分，则其竞争者的第二高分等于全行第三高分，否则等于全行第二高分。遇到并列时无须指定赢家。以 4 为例外时，$b_7$ 的上界在前四轮保持为零，第五轮变成负数。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{All branches contradict $b_7=0$.} The final row is the first strictly negative bound in exact integer units. Each branch may favor the requested expert in every tie.}
+{\textbf{所有分支都与 $b_7=0$ 矛盾。}最后一行给出第一次出现的严格负上界，以精确整数单位表示。每个分支均允许同分时优先保留所求首选。}}
+\label{tab:branch}
+\centering\small\appline
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+\appBranch
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{From one row to the batch.}{从一行推到整批。}}
+\bi{Relative bounds alone exclude six requests, all at expert 6. Testing individual rows excludes 47 more. The full counts of denied marks and mandatory non-first seats are}
+{单用偏置差就能排除六个请求，全部来自专家 6。逐行检验又排除 47 个。无法满足的首选数和必须占用的非首选席位数分别为}
+\[
+ R=(1,0,0,0,0,0,48,4),\qquad P=(0,113,43,111,124,2,0,0).
+\]
+\bi{Even 48 exclusions at expert 6 fit inside its unavoidable deficit of $851-792=59$. Equation~\eqref{eq:certificate} counts one extra miss at 0 and four at 7, giving at least $59+5=64$ misses for every bias. Summing all 53 exclusions on top of 59 would double-count.}
+{专家 6 的不可避免缺口为 $851-792=59$，足以覆盖该列的 48 个排除结果。式~\eqref{eq:certificate} 只在专家 0 和 7 上分别计入 1 个和 4 个额外损失，故任何偏置都至少损失 $59+5=64$ 个首选。将 53 个排除结果全部加在 59 之上会重复计算。}
+
+\bi{Across 704 batches the additional exclusions at caps 728, 756 and 792 number 273, 6,320 and 18,608 respectively. Replaying a successful exclusion needs integer comparisons only. An unresolved branch after 24 rounds contributes no new exclusion.}
+{在 704 批上，容量 728、756、792 分别新增 273、6,320、18,608 个排除结果。复核成功排除的请求只需整数比较。若某个分支经过 24 轮仍未判定，该请求便不计入新增排除数。}
+\lead{\bi{Verifying the relative limits without a solver.}{不用求解器怎样验证偏置差极值。}}
+\bi{For each saved row $U_{r\cdot}$, fix every expert strictly above each token's cutoff. Assign the remaining slots along cutoff ties by augmenting paths, requiring exactly $\ell$ seats at $r$ and $H$ elsewhere. Verify every original top-$K$ inequality after adding $U_{r\cdot}$. Finally, traverse the directed graph of tight selected-to-unselected exchanges from $r$. Reaching every expert certifies maximality by the cut argument in \Thref{vertex}. Feasibility alone would only show that these relative biases can be achieved.}
+{逐行读取存储的 $U_{r\cdot}$，先固定各词元严格高于入选阈值的专家。再用增广路分派位于阈值的同分席位，要求参照列恰好得到 $\ell$ 席，其余各列恰好得到 $H$ 席。逐项验证加上 $U_{r\cdot}$ 后的前 $K$ 名不等式。最后从 $r$ 出发，沿已选专家指向未选专家的紧约束边遍历。若所有专家都可达，便可用\Thref{vertex} 的割论证核实极大性。仅验证可行性只能说明这些偏置差能够取到。}
+
+\bi{For this batch the cap-constrained score maximizer of \Tref{brackets} misses 140 marks, so the minimum excess lies in $[5,81]$. The test establishes a strict separation even though its magnitude remains uncertain.}
+{该批在\Tref{brackets} 所用的容量约束总分最优解下损失 140 个首选，因此最少额外损失落在 $[5,81]$。检验能确认严格差距，差距的大小仍有不确定性。}

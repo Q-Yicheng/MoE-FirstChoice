@@ -1,0 +1,55 @@
+\section{\bi{What ties can change, and how to check optimality}{哪些量会受同分影响，如何检验最优性}}
+\label{app:b}
+\bi{The conclusions in \Tref{counts} quantify over all optima of $W$. Repeating a flow solver with different seeds cannot certify that quantifier. The following checks need just one candidate $X$ and a supporting bias $b$ for each load vector $n$. For any other assignment $Y$ with those loads,}
+{表~\ref{tab:counts} 的结论覆盖 $W$ 的所有最优解。仅用不同随机种子重跑求解器，无法证明这一点。对每个负载向量 $n$，以下检验只需一个候选分派 $X$ 和一组支持它的偏置 $b$。对具有相同负载的任一分派 $Y$，有}
+\[
+ W(Y)\ \le\ \sum_{a=1}^{T}\ \max_{S:\,|S|=K}\ \sum_{i\in S}(s_{ai}+b_i)-\sum_i n_i b_i
+ \ =\ W(X).
+\]
+\bi{Equality forces row-wise optimality for the same $b$. Pair the removals and insertions in each changed row. Every pair exchanges tied experts at the cutoff. The aggregate is a circulation because loads agree. Conversely each simple directed cycle of tight exchanges gives another optimum, even with a repeated row, by the argument in \Lref{support}.}
+{等号要求 $Y$ 在同一偏置下逐行最优。对每个改变的行，把移出和移入的专家一一配对。每一对都在入选边界同分。由于负载相同，这些边合起来构成环流。反过来，每个由紧约束形成的简单有向环都能产生另一个最优解。即使同一行多次出现，\Lref{support} 的论证仍然成立。}
+
+\lead{\bi{Three nested tests.}{三层检验。}}
+\bi{No directed cycle means uniqueness. The vector of individual retention indicators is invariant if no edge on a cycle touches its own row's mark. For invariance of $u$ alone, label an edge $i\to j$ from row $a$ by}
+{无有向环意味着解唯一。若没有环上的边触及本行的首选，则逐行的首选保留标记不变。若只需检验向量 $u$，给来自第 $a$ 行的边 $i\to j$ 赋向量增量}
+\[
+ \delta_{aij}=\mathbf{1}\{f_a=j\}\,e_j-\mathbf{1}\{f_a=i\}\,e_i ,
+\]
+\bi{where $e_j$ is a coordinate vector. In each strongly connected component propagate $v_j=v_i+\delta_{aij}$ from one vertex, retaining parallel edges. Consistency is equivalent to zero increment around every cycle. Thus the counts can be fixed even if the identities of the served rows change.}
+{其中 $e_j$ 为坐标单位向量。在每个强连通分量内，从一点传播 $v_j=v_i+\delta_{aij}$，保留平行边。传播结果一致，当且仅当每个环的增量为零。因此即使得到首选的具体行发生变化，逐专家计数仍可固定。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Exact balance.} Counts of matrices with a unique optimum, invariant retention mask, or invariant $u$. The last two columns count positive gaps among unique optima and among all matrices.}
+{\textbf{完全均衡。}按矩阵计数，依次检验解唯一、逐行标记固定、向量 $u$ 固定。最后两列分别在唯一解子集和全体中统计正差距。}}
+\label{tab:ties}
+\centering\small\appline
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\bi{Panel}{数据组}&$N$&\bi{Unique}{唯一}&\bi{Mask fixed}{标记固定}&\bi{Fixed}{固定} $u$&\bi{Unique,}{唯一且} $G>0$&\bi{All,}{全体中} $G>0$\\
+\midrule
+\appDegenerate
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{\bi{Why check the counts?}{为什么还要检验计数？}}
+\bi{Take $K=h=1$, experts A, B, C and three score rows $(.5,.3,.2)$, $(.3,.1,.6)$ and $(.05,.05,.9)$. The bias $(0,.2,-.4)$ supports both $(\mathrm{A},\mathrm{B},\mathrm{C})$ and $(\mathrm{B},\mathrm{A},\mathrm{C})$ with row-dependent ties. Both score 1.5, yet their excesses are 0 and 1. All native maxima are unique. Thus invariance in \Tref{ties} is a property of the recorded matrices that requires verification.}
+{取 $K=h=1$，三位专家 A、B、C 的三行分数为 $(.5,.3,.2)$、$(.3,.1,.6)$、$(.05,.05,.9)$。允许逐行解同分时，偏置 $(0,.2,-.4)$ 同时支持 $(\mathrm{A},\mathrm{B},\mathrm{C})$ 和 $(\mathrm{B},\mathrm{A},\mathrm{C})$。两者总分均为 1.5，额外损失却分别为 0 和 1。三行原始最高分均唯一。因此\Tref{ties} 中的计数不变性需要在实际矩阵上验证。}
+
+\lead{\bi{Numerical precision.}{数值精度。}}
+\bi{For positive minimum stored score $p=m2^q$ with $1/2\le m<1$, multiply all binary32 entries by $2^{24-q}$. We check exact integer conversion and ranges, then verify \eqref{eq:graph} without tolerances. To restrict biases to $2^{-p'}\mathbb{Z}$ with smaller IDs winning ties, write $x=2^{p'}(s_{ai}-s_{aj})$. The integer upper bound on $2^{p'}(b_j-b_i)$ is $\lfloor x\rfloor$ if $i<j$ and $\lceil x\rceil-1$ otherwise. A negative cycle means infeasibility.}
+{将存储的最小正分数写成 $p=m2^q$，其中 $1/2\le m<1$。把全部 binary32 数值乘以 $2^{24-q}$，检查整数转换精确且范围安全，再无容差地检验式~\eqref{eq:graph}。若偏置限制在 $2^{-p'}\mathbb{Z}$ 上且小编号优先，令 $x=2^{p'}(s_{ai}-s_{aj})$。则 $2^{p'}(b_j-b_i)$ 的整数上界在 $i<j$ 时为 $\lfloor x\rfloor$，否则为 $\lceil x\rceil-1$。出现负环意味着不可行。}
+
+\begin{table}[H]
+\caption{\bi{\textbf{Grid sensitivity.} TinyMoE matrices admitting exact balance under the indicated bias precision and a common lower-ID priority. The original gate probabilities are held fixed.}
+{\textbf{网格精度敏感性。}固定原始门控概率和小编号优先规则，统计各偏置精度下能达到完全均衡的 TinyMoE 矩阵数。}}
+\label{tab:grid}
+\centering\small\appline
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\bi{Panel}{数据组}&$N$&$p'=16$&$20$&$24$&$40$&\bi{Real biases}{实数偏置}\\
+\midrule
+\appGridFeasible
+\bottomrule
+\end{tabular*}
+\end{table}

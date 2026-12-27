@@ -1,0 +1,76 @@
+\section{\bi{Does retention predict language loss?}{保住首选能否改善预测？}}
+\label{sec:quality}
+
+\bi{The gate's first choice is an observable preference. It need not minimize next-token loss \citep{yoon}. We compare two assignments at TinyMoE layer 4, both with exactly 720 seats per expert, alongside unmodified native routing.}
+{首选是可观测的门控偏好，却未必使下一个词元的预测损失最低 \citep{yoon}。我们在 TinyMoE 第 4 层比较两种分派，两者都让每位专家恰好占用 720 席，同时保留原生路由作为参照。}
+
+\lead{\score.}
+\bi{Maximize the original score sum $W$. This is a shared-bias optimum at exact balance with flexible ties.}
+{最大化原始总分 $W$。这对应允许灵活处理同分时，共享偏置在完全均衡下的一组最优分派。}
+
+\lead{\keep.}
+\bi{Maximize first-choice retention, then maximize $W$ among the maximizers. This avoids choosing secondary experts arbitrarily. The loss comparison uses this lexicographic optimum. We did not measure language loss for the greedy repair in \Thref{repair}.}
+{先最大化保住的首选数，再在达到上限的所有分派中最大化 $W$，以免随意挑选次选专家。这里评测字典序最优解。\Thref{repair}中的贪心交换未做语言损失评测。}
+
+\bi{The two flows use scores rounded to integers after scaling by $2^{40}$ for \score{} and $2^{30}$ for \keep{}, with a $2^{42}$ bonus per first choice for \keep{}. We verified both optima again on exact stored probabilities, using a bonus larger than the sum of all entries for the lexicographic objective. Rounding preserved optimality. Language loss may vary across tied optima.}
+{两个流问题分别将分数乘 $2^{40}$ 和 $2^{30}$ 后取整，\keep{} 中首选另加 $2^{42}$。随后在存储的精确概率上重新检验两个目标，其中字典序目标用高于全矩阵总分的首选奖励。取整没有改变目标最优性。并列最优分派的语言损失仍可能不同。}
+
+\bi{With frozen weights we reuse the native input to layer 4, force its two selected experts, renormalize their original probabilities and recompute layers 4--10 and vocabulary logits. Later gates can respond. The assignment sees scores throughout the batch, including later positions in a sequence. This is a teacher-forced, offline intervention.}
+{模型权重冻结，复用第 4 层的原生输入，只指定本层的两位专家，将原始概率重新归一化，再计算第 4 至 10 层和词表输出。后续各层可自行改变路由。分派时能看到整批门控分数，包含同一序列中的后续位置。这是使用真实前缀的离线干预。}
+
+\begin{figure}[t]
+\centering
+\art[.94]{nll}
+\caption{\bi{\textbf{Paired changes in negative log-likelihood.} Positive favors \keep{}. Segments are 95\% paired book-bootstrap intervals. Row 2 averages only unique-$W$ batches within each additional book. Row 4 scores position 96 alone on all 44 books.}
+{\textbf{负对数似然的配对变化。}正数有利于 \keep{}，线段为按书配对重采样的 95\% 区间。第二行在追加组各书内仅平均总分最优解唯一的批次。末行只计追加 44 本中每段的第 96 个位置。}}
+\label{fig:nll}
+\end{figure}
+
+\lead{\bi{A small recovery.}{挽回的损失很小。}}
+\bi{Before examining either balanced negative log-likelihood (NLL), we specified a positive \score{} minus \keep{} mean and a positive one-sided 95\% lower bound on the additional panel. We average all 16 batches per book and resample the 44 paired books with replacement 20,000 times (PCG64, seed 27122308). The mean difference is $\num{matchdiffpoint}$ nats/token, with one-sided lower bound $\num{matchdifflower}$ and two-sided percentile interval $[\num{matchdifflo},\num{matchdiffhi}]$. The sign favors \keep{} in 34 books. Restricting to the 697 unique optima gives $\num{matchrestrictedpoint}$ $[\num{matchrestrictedlo},\num{matchrestrictedhi}]$ after averaging within books. The initial 32 books give $\num{booksdiffpoint}$ $[\num{booksdifflo},\num{booksdiffhi}]$. Both this interval and the last-position interval cross zero (\Fref{nll}).}
+{在查看两种均衡分派的负对数似然（NLL）前，我们已写下追加组的预测，即 \score{} 减 \keep{} 的均值及其单侧 95\% 下界都应为正。每本书先平均全部 16 批，再有放回地配对重抽 44 本书 20,000 次（PCG64，种子 27122308）。实测平均差为每词元 $\num{matchdiffpoint}$ 纳特，单侧下界 $\num{matchdifflower}$，双侧百分位区间为 $[\num{matchdifflo},\num{matchdiffhi}]$。其中 34 本有利于 \keep{}。只取总分最优解唯一的 697 批，仍在书内先平均，得到 $\num{matchrestrictedpoint}$，区间为 $[\num{matchrestrictedlo},\num{matchrestrictedhi}]$。原 32 本的均值为 $\num{booksdiffpoint}$，区间为 $[\num{booksdifflo},\num{booksdiffhi}]$。该区间和追加组段末位置的区间均跨零（\Fref{nll}）。}
+
+\bi{On the 44 books both interventions score worse than native routing (4.80904 nats/token). The penalties are $+\num{matchpenalty_spoint}$ for \score{} and $+\num{matchpenalty_rpoint}$ for \keep{}, so \keep{} recovers 9.2\% of \score{}'s excess NLL over native. \keep{} changes slightly more expert sets (39.74\% vs.\ 39.54\%) and sacrifices more gate probability mass (0.02726 vs.\ 0.02563 per token). Next-token accuracy favors \score{} by 0.0028 percentage points with a 95\% interval of $[-0.0037,0.0095]$.}
+{在追加 44 本中，两种干预都逊于原生路由（每词元 4.80904 纳特）。\score{} 和 \keep{} 的损失分别增加 $\num{matchpenalty_spoint}$ 和 $\num{matchpenalty_rpoint}$，后者挽回了 \score{} 相对原生额外损失的 9.2\%。\keep{} 改变的专家集合略多（39.74\% 对 39.54\%），放弃的门控概率质量也更多（每词元 0.02726 对 0.02563）。下一个词元预测准确率则是 \score{} 高 0.0028 个百分点，95\% 区间为 $[-0.0037,0.0095]$。}
+
+\begin{table}[t]
+\caption{\bi{\textbf{Where the difference appears.} Each contribution uses the full denominator, in $10^{-6}$ nats/token. Counts are means per batch. The four groups partition all positions in the 704 additional batches.}
+{\textbf{差异出现在哪些位置。}各项贡献均以全部位置为分母，单位为每词元 $10^{-6}$ 纳特。数量为每批均值。四类覆盖追加 704 批的全部词元位置。}}
+\label{tab:parts}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\bi{First-choice status}{首选状态} & \bi{Tokens}{词元数} & \bi{Contribution}{贡献}\\
+\midrule
+\bi{Only \keep{} retains}{仅 \keep{} 保留} & 63.580 & $\num{matchdiff_only_rpointmicro}$\\
+\bi{Only \score{} retains}{仅 \score{} 保留} & 0.004 & $\num{matchdiff_only_spointmicro}$\\
+\bi{Same status, different set}{保留状态相同，集合不同} & 77.455 & $\num{matchdiff_otherpointmicro}$\\
+\bi{Same expert set}{专家集合相同} & 2,738.962 & $\num{matchdiff_samepointmicro}$\\
+\midrule
+\bi{All positions}{全部位置} & 2,880 & $\num{matchdiffpointmicro}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\bi{\Tref{parts} is a post hoc accounting identity. Positions gaining their first choice contribute more than the net improvement. Changes elsewhere offset part of that gain. Unchanged local sets also contribute, consistent with propagation of earlier changes through attention. This comparison cannot isolate a direct effect of restoring one token's first choice. Scoring only final positions does not remove this dependence.}
+{\Tref{parts} 是事后按位置做的加总分解。新获首选处的贡献超过了净改善，其他位置的变化抵消了其中一部分。局部专家集合未变的位置也有贡献。一种解释是后续层的注意力传播了前文变化。由此无法单独识别挽回某个词元首选的直接效应。只计段末位置也不能消除这种依赖。}
+\section{\bi{Relation to prior work}{与已有工作的关系}}
+
+\bi{GShard dispatches first choices before secondary ones and can drop assignments \citep{gshard}. BASE solves balanced single-expert assignment \citep{base}. MaxScore formulates a binary top-$K$ score objective and gives a staged procedure that prioritizes first choices \citep{maxscore}. We solve that binary assignment exactly with native gate probabilities, omitting their SoftTopk transform and staged approximation. Lexicographically favoring higher ranks also has a history in capacitated matching \citep{paluch}. Our question is how far a shared offset can fall short of the best first-choice count with \emph{all} slots filled.}
+{GShard 先分首选再分次选，容量不足时允许丢弃分派 \citep{gshard}。BASE 求解每词元一位专家的均衡分派 \citep{base}。MaxScore 给出二元前 $K$ 位总分目标，也提出优先保留首选的分阶段方法 \citep{maxscore}。我们以原生门控概率精确求解这一二元分派，未使用其 SoftTopk 变换或分阶段近似算法。按字典序优先保留较高名次的思想也见于带容量匹配 \citep{paluch}。我们的关注点是在\emph{每个位置都填满}时，共享偏置与最佳首选保留数相差多远。}
+
+\bi{Bias updates based on past imbalance \citep{wang} and quantile balancing \citep{neit} address how to find offsets. At exact balance, bias support with flexible ties is equivalent to score optimality \citep[Appendix B]{neit}. We use this equivalence to count avoidable misses. Swap-distance results study two specified realizations of a degree sequence \citep{swaps}. Here the destination is any allocation with maximum retention. The bias order makes the distance to that whole set a count.}
+{基于历史失衡的反馈 \citep{wang} 和分位数均衡 \citep{neit} 研究怎样求偏置。完全均衡时，允许灵活处理同分的偏置可实现性等价于总分最优性 \citep[附录 B]{neit}。我们据此统计可避免的首选丢失。交换距离研究给定度序列的两个指定实现之间需要多少步 \citep{swaps}。这里终点可以是保留数最大的任一分派，偏置顺序让我们可以直接数出到整个最优集合的距离。}
+
+\section{\bi{Scope and conclusion}{适用范围与结论}}
+
+\bi{Equal expert counts leave token identity, communication and downstream computation free to change. On the 44 books, the mean of the per-batch maxima across all TinyMoE layers and experts was 2,878.29 under all three plans. In a separate OLMoE-0924 first-layer control using past batches on two L40S GPUs (8 books, 128 batches), mean full-forward time including feedback moved from 295.16 to 293.62 ms with padding and from 447.84 to 454.68 ms with per-expert execution. These timings cover a different controller. We make no throughput claim for the repair.}
+{专家计数相同仍允许词元身份、通信和下游计算改变。在追加 44 本上，先对每批取 TinyMoE 所有层、所有专家的最大负载，再对批次取平均，三种方案都得到 2,878.29。另一项试验在两张 L40S 上用\mbox{历史偏置}控制 OLMoE-0924 首层（8 本、128 批）。整网前向含反馈的平均耗时，在填充实现中从 295.16 降至 293.62 毫秒，在逐专家实现中从 447.84 升至 454.68 毫秒。这组计时采用另一种控制器，不能用来判断本次修复的吞吐量。}
+
+\bi{The practical diagnostic is simple. Count denied first choices and non-first seats at each expert. Their overlap tells us exactly how many first choices can be recovered without moving load between experts. Whether to recover them is a separate prediction and systems decision. The evidence here is limited to frozen models and book text. It establishes neither an online generation gain nor an advantage from training with this objective.}
+{实际诊断只需按专家统计未获满足的首选请求和分给非首选的席位，两者取小再相加，即可精确算出不改变任何专家负载能挽回多少首选。是否值得挽回，仍取决于预测质量和系统代价。现有证据限于冻结模型与书籍文本，尚不能据此推断在线生成或采用这一目标训练的收益。}
+
+\section*{\bi{Impact statement}{影响声明}}
+\bi{The method audits resource allocation in sparse models. Optimizing average retention could hide uneven effects across languages or users. Deployment would require quality and latency checks on the intended traffic.}
+{本文方法用于检验稀疏模型的资源分配。平均保留数的改善可能掩盖语言或用户群体间的差异。部署前仍需在目标流量上分别核查质量与延迟。}

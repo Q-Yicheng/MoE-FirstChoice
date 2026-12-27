@@ -1,0 +1,72 @@
+\section{\bi{First choices at identical loads}{固定负载下的首选保留}}
+\label{sec:fixed}
+
+\bi{For $T$ tokens and $E$ experts, let $s_{ai}$ be the score of expert $i$ on token $a$. Mark one native maximum $f_a\in\arg\max_i s_{ai}$ before applying any bias. A dispatch $X$ gives each token a set $X_a$ of exactly $K$ distinct experts, $1\le K<E$. A first choice survives anywhere in the set. Let}
+{设有 $T$ 个词元、$E$ 位专家，$s_{ai}$ 表示专家 $i$ 在词元 $a$ 上的分数。加偏置前，从原始最高分中指定一个首选 $f_a\in\arg\max_i s_{ai}$。分派 $X$ 给每个词元恰好 $K$ 位不同的专家组成集合 $X_a$，其中 $1\le K<E$。只要首选还在集合内，就算保留。记}
+\[
+ c_i=\#\{a:f_a=i\},\qquad n_i=\#\{a:i\in X_a\},
+\]
+\[
+ u_i=\#\{a:f_a=i,\ i\in X_a\},\quad
+ M(X)=T-\textstyle\sum_i u_i.
+\]
+\bi{Here $c_i$ counts requests, $n_i$ counts all assignments and $u_i$ counts served first choices. $M$ counts misses. A shared bias $b\in\R^E$ selects a top-$K$ set of $s_{ai}+b_i$ in each row. We allow arbitrary tie resolution unless we specify a single global priority order. A \emph{swap} exchanges one expert from each of two rows while keeping both sets valid. Write $[z]_+=\max(0,z)$.}
+{其中 $c_i$ 是首选请求数，$n_i$ 是实际负载，$u_i$ 是得到满足的首选请求数，$M$ 是首选丢失总数。共享偏置 $b\in\R^E$ 按每行的 $s_{ai}+b_i$ 选前 $K$ 位。除非指定统一的全局优先序，否则允许逐行任意处理同分。一次\emph{交换}指两行各拿出一位专家对调，且两行仍合法。记 $[z]_+=\max(0,z)$。}
+
+\begin{theorem}[\bi{Exact repair}{精确修复}]
+\label{th:repair}
+\bi{At the realized loads $n$ the fewest possible misses are $D(n)=\sum_i[c_i-n_i]_+$. The excess is}
+{固定实际负载 $n$ 后，最少丢失数为 $D(n)=\sum_i[c_i-n_i]_+$。额外丢失数为}
+\begin{equation}
+\label{eq:gap}
+ G(X)=M(X)-D(n)=\sum_i\min(c_i-u_i,n_i-u_i).
+\end{equation}
+\bi{At most $G(X)$ swaps suffice to attain the minimum loss. The minimum equals $G(X)$ if $X$ is induced by a bias and either a common tie order is used or all native maxima are unique.}
+{至多交换 $G(X)$ 次即可消除全部额外丢失。若 $X$ 来自共享偏置，且采用全局统一的同分优先序或每行原首选唯一，则最少恰需交换 $G(X)$ 次。}
+\end{theorem}
+
+\begin{proof}
+\bi{At most $\min(c_i,n_i)$ first choices can be served at $i$. If fewer are served, take a row $a$ missing its first choice $i$ and a row $r$ using $i$ as a non-first choice. Equal set sizes and $i\in X_r\setminus X_a$ imply that some $j\in X_a\setminus X_r$ exists. Exchange $j$ and $i$. Row $a$ gains its first choice and row $r$ gives up no first choice. Repeat until every column attains its upper bound. The initial sum of deficits is exactly \eqref{eq:gap}.}
+{专家 $i$ 至多满足 $\min(c_i,n_i)$ 个首选。若还未达到这个数，就有一行 $a$ 未获首选 $i$，另一行 $r$ 却把 $i$ 用作非首选。两行大小相同且 $i\in X_r\setminus X_a$，故存在 $j\in X_a\setminus X_r$。交换 $j$ 和 $i$，行 $a$ 恢复首选，行 $r$ 不会失去首选。重复至所有列达到上限。初始缺口之和正是式~\eqref{eq:gap}。}
+
+\bi{For necessity, break a global tie order by arbitrarily small distinct additive perturbations preserving all strict comparisons. With unique native maxima no perturbation is needed. In any row initially missing $f_a$, every selected expert has strictly higher bias than $f_a$. Thus a row that gains its first choice must at some point exchange a higher-bias expert for a lower-bias one. Each swap moves in that direction in at most one row. At least $G(X)$ rows must gain, even if the sequence temporarily loses other first choices.}
+{为证明必要性，可用任意小且互异的附加偏移实现全局同分优先序，并保留原来所有严格比较。原首选唯一时无需扰动。若某行起初未获 $f_a$，则该行每位入选专家的偏置都严格高于 $f_a$ 的偏置。要恢复首选，该行至少有一次要用较高偏置的专家换入较低偏置的专家。每次交换至多让一行朝这个方向移动。即使允许中途丢失其他首选，最终也至少要让 $G(X)$ 行新获首选。}
+\end{proof}
+
+\bi{Counting needs only each token's first and selected expert IDs. Given sparse sets, keep lists of denied tokens and non-first seats per expert. Discard stale entries when popped. Each swap changes two seats and finds $j$ in $O(K)$ time by temporarily marking the donor row. Total work is $O(TK+E)$. The repair neither queries the model nor optimizes the remaining gate score.}
+{计数只需原首选和入选专家的编号。为每位专家维护未获首选的词元和非首选席位两份列表，失效条目在取出时跳过。用按专家编号索引的临时标记表，每次交换可在 $O(K)$ 时间内找到 $j$。交换至多 $T$ 次，含列表维护的总时间为 $O(TK+E)$。修复不需要调用模型，也不优化其余门控分数。}
+
+\lead{\bi{A uniform cap.}{统一容量。}}
+\bi{Under $n_i\le H\le T$ and $EH\ge TK$, the unrestricted floor is $D_H=\sum_i[c_i-H]_+$. Indeed start at $n_i=\min(c_i,H)$ and distribute the remaining seats up to $H$. Such loads are realizable. Write $n_i$ consecutive copies of each expert and assign them cyclically to $T$ rows. No ID repeats within a row. Apply \Thref{repair}.}
+{若 $n_i\le H\le T$ 且 $EH\ge TK$，自由分派的最少丢失数为 $D_H=\sum_i[c_i-H]_+$。先令 $n_i=\min(c_i,H)$，将剩余席位分配到尚有容量的列。对每位专家连续写下 $n_i$ 个副本，再按顺序轮流分给 $T$ 行。每行恰有 $K$ 席且无重复，应用\Thref{repair}即可。}
+
+\subsection{\bi{What a shared bias can implement}{共享偏置能实现哪些分派}}
+
+\bi{Write $W(X)=\sum_a\sum_{i\in X_a}s_{ai}$. The following specialization of assignment duality and exchange-graph arguments \citep{prices,neit} lets us quantify over \emph{all} biases, even when the optimizer is degenerate.}
+{记 $W(X)=\sum_a\sum_{i\in X_a}s_{ai}$。下面将分派对偶和交换图的经典结论 \citep{prices,neit} 用于本问题。即使最优解不唯一，也能讨论所有偏置。}
+
+\begin{lemma}[\bi{Support at fixed loads}{固定负载下的可实现性}]
+\label{th:support}
+\bi{At loads $n$, an assignment is realizable by a shared bias with arbitrary ties exactly when it maximizes $W$. It is realizable with one common priority order exactly when it is the unique maximizer.}
+{在给定负载 $n$ 下，一个分派可由共享偏置配合任意同分处理实现，当且仅当它最大化 $W$。改用统一的同分优先序后，可实现的充要条件是它为唯一最优解。}
+\end{lemma}
+\begin{proof}
+\bi{At fixed loads, the total bias $\sum_i b_i n_i$ is constant. Row-wise optimality implies global optimality, strictly so after perturbing a common tie order. Conversely, draw $i\to j$ with length $s_{ai}-s_{aj}$ for every $i\in X_a$ and $j\notin X_a$. A simple negative cycle would improve $W$ by carrying out its exchanges. Even if a row repeats, its removed and inserted experts are distinct. Thus the difference constraints}
+{总偏置 $\sum_i b_i n_i$ 在给定负载下为常数，故逐行最优推出整体最优。微扰统一优先序后，逐行严格最优还推出唯一性。反过来，对每个 $i\in X_a$、$j\notin X_a$，画一条长度 $s_{ai}-s_{aj}$ 的边 $i\to j$。若有简单负环，执行环上的替换就能提高 $W$。即使同一行出现多次，被移出和移入的专家仍各不相同。因此差分约束}
+\begin{equation}
+\label{eq:graph}
+ b_j-b_i\le s_{ai}-s_{aj}
+\end{equation}
+\bi{admit shortest-path potentials from a new source with zero-length edges to all experts. A zero cycle would give a different optimum. Under uniqueness we may decrease every length by a sufficiently small positive constant, obtaining strict support.}
+{可由一个以零长边连向所有专家的新源点的最短路距离满足。零长环会产生另一个最优解。若解唯一，可把每条边同时缩短充分小的正数，从而得到严格支持。}
+\end{proof}
+
+\begin{proposition}[\bi{Sharp worst case}{紧的最坏情形}]
+\label{th:sharp}
+\bi{At exact balance $h=TK/E$, a shared bias with a common tie order loses at most $T-h$ extra first choices. This is attained with positive probability scores and strict selection margins whenever $E=mK$, $m,K\ge2$.}
+{若恰好均衡，每位专家接 $h=TK/E$ 席，则统一处理同分的共享偏置至多额外丢失 $T-h$ 个首选。若 $E=mK$ 且 $m,K\ge2$，严格正的概率分数和严格的选择边界就足以达到上界。}
+\end{proposition}
+\begin{proof}
+\bi{Use a strictly supporting bias. Each of the $h$ rows selecting a minimum-bias expert must also select its native maximum. For equality, partition experts into $m$ blocks of $K$, with $h$ rows per block. A row of type $r$ assigns $2m$ to block $r$ and zero elsewhere, then sets its marked score to $2m+1$. Its mark lies in block $r+1$ if $r<m$. The last type marks a different expert in the final block. Add bias $-2(r-1)$ to each expert in block $r$. Every row now selects exactly its own block. No mark has more than $h$ requests, yet only the last type keeps its mark. Center each score row and scale scores and biases by the same small positive factor, then add $1/E$ to all scores. This preserves both comparisons and makes each row a positive probability vector.}
+{取严格支持该分派的偏置。选到偏置最低专家的 $h$ 行一定也选到了自己的原始最高分。为达到上界，将专家分为 $m$ 组，每组 $K$ 位，对应 $h$ 行。第 $r$ 类行给本组打 $2m$ 分，其余打零分，再把首选的分数改为 $2m+1$。当 $r<m$，首选位于下一组。最后一类在最后一组选另一位专家作首选。给第 $r$ 组专家统一加 $-2(r-1)$，每行就恰好选中本组。没有哪位专家的首选请求超过 $h$，却仅最后一类保住了首选。各行减去均值，分数与偏置同乘充分小的正数，再将分数加上 $1/E$，即可保持上述比较且使各行成为严格正的概率向量。}
+\end{proof}

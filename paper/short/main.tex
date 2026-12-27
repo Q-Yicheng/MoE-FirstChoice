@@ -1,0 +1,114 @@
+% The official preprint package is kept verbatim under venue/.
+\usepackage{iftex}
+\ifdefined\ChineseEdition
+  \RequireXeTeX
+  \long\def\bi#1#2{#2}
+  \newcommand{\suffix}{_zh}
+\else
+  \RequirePDFTeX
+  % Omit absolute graphics paths and the directory-dependent trailer ID.
+  \pdfsuppressptexinfo=-1
+  \pdftrailerid{}
+  \long\def\bi#1#2{#1}
+  \newcommand{\suffix}{}
+  \usepackage[T1]{fontenc}
+  \usepackage{microtype}
+\fi
+\usepackage{graphicx,booktabs,array,amsmath,amssymb,amsthm}
+\usepackage[unicode,pdfdisplaydoctitle,bookmarksnumbered,hyperfootnotes=false]{hyperref}
+% Keep PDF navigation in the preprint. The venue style clears it.
+\let\PreprintContents\addcontentsline
+\usepackage[preprint]{icml2026}
+\usepackage{etoolbox,placeins,float}
+\ifdefined\ChineseEdition
+  \usepackage[no-math]{fontspec}
+  \usepackage{xeCJK}
+  \setmainfont{TeX Gyre Termes}
+  \IfFontExistsTF{Noto Serif CJK SC}
+    {\setCJKmainfont[ItalicFont={Noto Serif CJK SC},ItalicFeatures={FakeSlant=0.14}]{Noto Serif CJK SC}\setCJKsansfont{Noto Sans CJK SC}\setCJKmonofont{Noto Sans CJK SC}}
+    {\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}%
+     \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}\setCJKmonofont{FandolFang-Regular.otf}}
+  \patchcmd{\abstract}{Abstract}{摘要}{}{}
+  \renewcommand{\figurename}{图}
+  \makeatletter
+  \renewcommand{\fnum@figure}{图~\thefigure}
+  \renewcommand{\fnum@table}{表~\thetable}
+  \makeatother
+  \renewcommand{\tablename}{表}
+  \renewcommand{\refname}{参考文献}
+  \renewcommand{\proofname}{证明}
+  \linespread{1.13}
+\fi
+\graphicspath{{figures/}}
+\newcommand{\art}[2][1]{\includegraphics[width=#1\linewidth]{#2\suffix.pdf}}
+\hypersetup{colorlinks,linkcolor=[rgb]{0.01,0.32,0.41},citecolor=[rgb]{0.01,0.32,0.41},urlcolor=[rgb]{0.01,0.32,0.41}}
+\hypersetup{bookmarksdepth=1,bookmarksopen=false}
+\renewcommand{\addcontentsline}[3]{\ifstrequal{#1}{toc}{\PreprintContents{#1}{#2}{#3}}{}}
+\setlength{\emergencystretch}{1.2em}
+\urlstyle{same}
+\newtheorem{theorem}{\bi{Theorem}{定理}}
+\newtheorem{proposition}[theorem]{\bi{Proposition}{命题}}
+\newtheorem{corollary}[theorem]{\bi{Corollary}{推论}}
+\newtheorem{lemma}[theorem]{\bi{Lemma}{引理}}
+\newcommand{\Fref}[1]{\bi{Figure~}{图~}\ref{fig:#1}}
+\newcommand{\Tref}[1]{\bi{Table~}{表~}\ref{tab:#1}}
+\newcommand{\Sref}[1]{\bi{Section~}{第~}\ref{sec:#1}\bi{}{~节}}
+\newcommand{\Thref}[1]{\bi{Theorem~}{定理~}\ref{th:#1}}
+\newcommand{\Lref}[1]{\bi{Lemma~}{引理~}\ref{th:#1}}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\score}{\textsc{Score}}
+\newcommand{\keep}{\textsc{First}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\num}[1]{\ifcsname val.#1\endcsname\csname val.#1\endcsname\else\PackageError{short}{Missing value #1}{Rebuild tables}\fi}
+\AtBeginEnvironment{thebibliography}{\raggedright}
+\input{data/results}
+\renewcommand{\today}{\bi{December 28, 2026}{2026 年 12 月 28 日}}
+\newcommand{\papertitle}{\bi{The First-Choice Cost of Shared Biases in MoE Routing}{MoE 路由均衡时，共享偏置会多牺牲多少首选？}}
+\icmltitlerunning{\bi{The First-Choice Cost of Shared Biases in MoE Routing}{\smash{MoE 路由均衡时，共享偏置会多牺牲多少首选？}}}
+\makeatletter
+\gdef\icmlcorrespondingauthor@text{\href{https://github.com/Q-Yicheng/MoE-FirstChoice}{EasonQin}}
+\makeatother
+\hypersetup{pdfauthor={EasonQin},pdfsubject={\bi{Mixture-of-experts routing and capacitated assignment}{混合专家路由与容量约束分派}}}
+\begin{document}
+\ifdefined\ChineseEdition
+  \IfFileExists{short-edition-id.tex}{\input{short-edition-id}}{}
+\fi
+\twocolumn[
+\icmltitle{\papertitle}
+\begin{icmlauthorlist}
+\icmlauthor{EasonQin}{shtech}
+\end{icmlauthorlist}
+\icmlaffiliation{shtech}{\bi{ShanghaiTech University}{上海科技大学}}
+\icmlkeywords{Mixture of experts, routing, load balancing, assignment, allocation}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{opening}
+\input{allocation}
+\input{capacity}
+\input{evidence}
+\input{quality}
+\FloatBarrier
+\bibliographystyle{icml2026}
+\bibliography{sources}
+\ifdefined\BodyOnly\else
+  \clearpage
+  \appendix
+  \onecolumn
+  \raggedbottom
+  \renewcommand*{\thesection}{\Alph{section}}
+  \renewcommand*{\theHsection}{supp.\arabic{section}}
+  \newcommand{\Aref}[1]{\bi{Appendix~}{附录~}\ref{app:#1}}
+  \newcommand{\appline}{\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.14}}
+  \input{data/appendix}
+  \input{supp/a}
+  \clearpage\input{supp/b}
+  \clearpage\input{supp/c}
+  \clearpage\input{supp/d}
+  \clearpage\input{supp/e}
+  \clearpage\input{supp/f}
+  \clearpage\input{supp/g}
+  \clearpage\input{supp/h}
+  \clearpage\input{supp/i}
+\fi
+\end{document}
